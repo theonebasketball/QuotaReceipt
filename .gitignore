@@ -1,0 +1,26 @@
+# Local secrets and Codex exports
+.env
+.env.*
+.auth/
+.codex/
+auth.json
+*.log
+*.jsonl
+*.ndjson
+*.csv
+!examples/71487.jsonl
+!examples/synthetic.csv
+QuotaReceipt-*.md
+private/
+sessions/
+archived_sessions/
+
+# Generated archives and local tools
+*.zip
+node_modules/
+__pycache__/
+.venv/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

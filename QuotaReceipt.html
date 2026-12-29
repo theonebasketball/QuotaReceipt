@@ -1,0 +1,3013 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>QuotaReceipt · Codex 额度复盘</title>
+    <style>
+      * {
+  box-sizing: border-box;
+}
+:root {
+  --bg: #f5f6fa;
+  --paper: #fff;
+  --text: #1b2034;
+  --sub: #697189;
+  --line: #e4e6ee;
+  --brand: #5446e5;
+  --soft: #f0efff;
+  --red: #d84738;
+  --green: #087b63;
+  --mono: 'SFMono-Regular', Menlo, Consolas, monospace;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font:
+    14px/1.55 'Avenir Next',
+    'PingFang SC',
+    'Microsoft YaHei',
+    'Noto Sans CJK SC',
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+button,
+select {
+  cursor: pointer;
+}
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: 0.16s ease;
+  white-space: nowrap;
+  font-weight: 550;
+}
+button:hover {
+  color: var(--brand);
+}
+button:disabled {
+  opacity: 0.38;
+  cursor: default;
+  pointer-events: none;
+}
+button:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+input:focus-visible,
+#graph:focus-visible {
+  outline: 3px solid #a8a2ff;
+  outline-offset: 2px;
+}
+[hidden] {
+  display: none !important;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: 28px;
+  letter-spacing: -0.8px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+h2 {
+  font-size: 16px;
+  letter-spacing: -0.2px;
+  font-weight: 650;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+h3 {
+  font-size: 14px;
+  font-weight: 650;
+}
+i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+svg {
+  display: block;
+  flex: none;
+}
+.wrap {
+  width: min(1160px, 92%);
+  margin: auto;
+}
+header {
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+.bar,
+.spread,
+.tools,
+.actions,
+.line,
+.brand,
+.safe,
+.meta,
+.legend,
+.legend span,
+.fine,
+.heading,
+.badge,
+.row,
+.flag,
+.measure,
+.filters {
+  display: flex;
+  align-items: center;
+}
+.bar,
+.spread,
+.heading {
+  justify-content: space-between;
+}
+.bar {
+  height: 68px;
+}
+.brand {
+  gap: 10px;
+  font-weight: 700;
+  font-size: 21px;
+  letter-spacing: -0.85px;
+}
+.tools {
+  gap: 15px;
+}
+.safe {
+  gap: 7px;
+  font-size: 13px;
+  color: var(--green);
+}
+.sep {
+  height: 16px;
+  width: 1px;
+  background: var(--line);
+}
+.quiet {
+  color: #48516a;
+  font-size: 13px;
+}
+.colored {
+  color: var(--brand);
+}
+.colored:hover {
+  color: #3021ad;
+}
+.heading {
+  margin: 35px 0 24px;
+  gap: 18px;
+}
+.line {
+  gap: 12px;
+}
+.badge {
+  gap: 5px;
+  line-height: 23px;
+  font-weight: 500;
+  padding: 1px 8px;
+  font-size: 12px;
+  border: 1px solid #dcd8fc;
+  background: #efedff;
+  color: #5746d4;
+  border-radius: 7px;
+}
+.badge:hover {
+  background: #e4e1ff;
+}
+.badge.live {
+  color: var(--green);
+  background: #e7f8f2;
+  border-color: #caede2;
+}
+.meta {
+  font-size: 13px;
+  color: var(--sub);
+  gap: 8px;
+  margin-top: 9px;
+  flex-wrap: wrap;
+}
+.meta button {
+  font-size: 12px;
+  color: var(--sub);
+  font-weight: 500;
+  border-bottom: 1px dashed #b5bccf;
+}
+.meta button:hover {
+  color: var(--brand);
+}
+.actions {
+  gap: 11px;
+}
+.btn,
+.plain {
+  border: 1px solid #dcdfe8;
+  border-radius: 9px;
+  background: #fff;
+  min-height: 40px;
+  padding: 0 16px;
+  box-shadow: 0 2px 3px #20285106;
+  font-size: 14px;
+}
+.btn:hover,
+.plain:hover {
+  border-color: #c5c1f0;
+  background: #fafaff;
+}
+.primary {
+  color: white;
+  background: var(--brand);
+  border-color: #4b3edb;
+  box-shadow:
+    0 2px 4px #3e36a91a,
+    inset 0 1px 0 #ffffff27;
+}
+.primary:hover {
+  color: white;
+  background: #4435cf;
+  border-color: #4435cf;
+}
+.plain {
+  padding: 0;
+  width: 31px;
+  min-height: 31px;
+  color: #656c82;
+  border-radius: 7px;
+  box-shadow: none;
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2.05fr) minmax(322px, 1fr);
+  gap: 19px;
+}
+.panel {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 2px 5px #1d213705;
+  min-width: 0;
+  overflow: hidden;
+}
+.plot,
+.incidents {
+  padding: 21px 24px 18px;
+  min-height: 398px;
+}
+.switch {
+  display: flex;
+  background: #f0f1f6;
+  border-radius: 9px;
+  padding: 3px;
+  gap: 2px;
+}
+.switch button {
+  height: 28px;
+  font-size: 12px;
+  border-radius: 7px;
+  min-width: 67px;
+  padding: 0 12px;
+  color: #666f85;
+}
+.switch [aria-pressed='true'] {
+  background: white;
+  color: var(--brand);
+  box-shadow: 0 1px 4px #2432671a;
+  font-weight: 600;
+}
+#stats {
+  display: flex;
+  align-items: center;
+  margin: 19px 0 12px;
+  gap: clamp(14px, 2.6vw, 42px);
+}
+.stat strong {
+  font-size: 26px;
+  line-height: 1.15;
+  display: block;
+  font-weight: 600;
+  letter-spacing: -0.85px;
+}
+.stat small {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--sub);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 3px;
+}
+.stat:first-child strong {
+  color: var(--brand);
+}
+.unit {
+  font-size: 14px;
+  letter-spacing: 0;
+  margin-left: 3px;
+  font-weight: 500;
+}
+#stats .sep {
+  height: 34px;
+}
+#graph {
+  height: 202px;
+  position: relative;
+  cursor: crosshair;
+  user-select: none;
+  touch-action: pan-y;
+}
+#graph svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+#graph text {
+  fill: #747d96;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+.legend {
+  font-size: 12px;
+  gap: 20px;
+  color: var(--sub);
+  margin-top: 10px;
+}
+.legend span {
+  gap: 7px;
+}
+.swatch {
+  width: 16px;
+  height: 3px;
+  border-radius: 4px;
+  background: var(--brand);
+}
+.ring {
+  width: 9px;
+  height: 9px;
+  border: 2px solid #f0743b;
+  border-radius: 50%;
+  background: #fff;
+}
+#plot-note {
+  margin-left: auto;
+  font-size: 11.5px;
+}
+.tooltip {
+  position: absolute;
+  border-radius: 10px;
+  color: white;
+  background: #21273b;
+  padding: 11px 14px;
+  min-width: 145px;
+  box-shadow: 0 4px 10px #161c3622;
+  pointer-events: none;
+  font-size: 12px;
+  z-index: 2;
+}
+.tooltip b {
+  font-size: 17px;
+}
+.tooltip small {
+  display: block;
+  color: #dbe0f3;
+  font-size: 11px;
+  margin-bottom: 5px;
+}
+.tooltip em {
+  color: #ffcaac;
+  font-style: normal;
+  display: block;
+  margin-top: 4px;
+}
+.incidents {
+  display: flex;
+  flex-direction: column;
+  padding: 22px 22px 0;
+}
+.count {
+  display: inline-block;
+  font-size: 12px;
+  letter-spacing: 0;
+  font-weight: 600;
+  border-radius: 6px;
+  color: #62697e;
+  padding: 1px 7px;
+  background: #f1f2f7;
+}
+#flag-count {
+  background: #fff1e7;
+  color: #c25a23;
+}
+#flags {
+  margin-top: 10px;
+  flex: 1;
+  max-height: 286px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.flag {
+  width: 100%;
+  border-bottom: 1px solid #eceef4;
+  white-space: normal;
+  text-align: left;
+  gap: 12px;
+  min-height: 90px;
+  padding: 15px 0;
+  justify-content: initial;
+}
+.flag:last-child {
+  border-bottom: 0;
+}
+.flag:hover,
+.flag.active {
+  background: #f8f8fc;
+}
+.glyph {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  flex: none;
+}
+.coral {
+  background: #fff0ec;
+  color: #d94b32;
+}
+.amber {
+  background: #fff4dc;
+  color: #af690c;
+}
+.iris {
+  background: #f0edff;
+  color: #6550cf;
+}
+.teal {
+  background: #e0f8f0;
+  color: #087b63;
+}
+.flag .text {
+  flex: 1;
+  min-width: 0;
+}
+.flag strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+.flag time {
+  color: var(--sub);
+  font-size: 12px;
+  font-weight: 500;
+}
+.flag .desc {
+  font-size: 12.5px;
+  color: var(--sub);
+  font-weight: 450;
+  display: block;
+  margin-top: 4px;
+}
+.flag > i {
+  color: #939bb1;
+}
+.fine {
+  margin-top: 0;
+  gap: 7px;
+  color: var(--sub);
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  min-height: 51px;
+  line-height: 1.6;
+}
+.table {
+  margin-top: 19px;
+}
+.table-head {
+  padding: 18px 24px;
+  gap: 12px;
+}
+.table-head .line {
+  gap: 9px;
+}
+.scroll {
+  overflow: auto;
+}
+select,
+input,
+textarea {
+  background: white;
+  border-radius: 8px;
+  border: 1px solid #dcdfe8;
+  padding: 7px 10px;
+  font-size: 13px;
+}
+select {
+  padding: 6px 10px;
+  color: #4c5269;
+}
+table {
+  width: 100%;
+  min-width: 810px;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+  white-space: nowrap;
+}
+td,
+th {
+  padding: 0 10px;
+  border-top: 1px solid #eceef4;
+  height: 50px;
+}
+th {
+  font-size: 12px;
+  color: #686f86;
+  font-weight: 500;
+  height: 39px;
+  background: #fafbfc;
+}
+th button {
+  font-weight: 500;
+}
+td:first-child,
+th:first-child {
+  padding-left: 24px;
+}
+td:last-child {
+  color: #9199ad;
+  padding-right: 20px;
+  width: 30px;
+}
+td:first-child {
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.measure {
+  gap: 10px;
+  font-weight: 600;
+}
+.track {
+  width: 55px;
+  height: 5px;
+  display: block;
+  border-radius: 4px;
+  background: #ebeafa;
+  overflow: hidden;
+}
+.track b {
+  height: 100%;
+  display: block;
+  border-radius: 4px;
+  background: #6e60f0;
+}
+tbody tr[data-idx] {
+  cursor: pointer;
+}
+tbody tr[data-idx]:hover {
+  background: #f9faff;
+}
+.minus {
+  color: var(--red);
+}
+.positive {
+  color: var(--green);
+}
+.muted {
+  color: var(--sub);
+}
+.faint {
+  color: #98a0b6;
+}
+.tag {
+  padding: 4px 8px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 500;
+}
+.paging {
+  padding: 12px 24px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--sub);
+}
+footer {
+  color: #838aa0;
+  font-size: 12px;
+  padding: 21px 2px 26px;
+}
+#notice,
+#checks:not(:empty),
+.callout {
+  background: var(--soft);
+  padding: 12px 15px;
+  border-radius: 10px;
+  font-size: 13px;
+  color: #484283;
+  line-height: 1.8;
+}
+#notice {
+  margin-bottom: 16px;
+}
+#checks:not(:empty) {
+  margin: 0 24px 16px;
+}
+#checks button,
+#notice button {
+  color: var(--brand);
+  margin-left: 9px;
+}
+dialog {
+  width: min(520px, 94vw);
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: white;
+  color: var(--text);
+  box-shadow: 0 24px 100px #16184233;
+  max-height: 90vh;
+  overflow: auto;
+}
+dialog::backdrop {
+  background: #17183655;
+  backdrop-filter: blur(3px);
+}
+.modal-head {
+  padding: 20px 23px 15px;
+  border-bottom: 1px solid var(--line);
+}
+.modal-head h2 {
+  font-size: 18px;
+}
+.modal-head button {
+  border: 0;
+}
+#content {
+  padding: 20px 23px 23px;
+  display: grid;
+  gap: 16px;
+  font-size: 14px;
+  line-height: 1.75;
+}
+#content p {
+  color: #606780;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+#content section h3 {
+  margin-bottom: 5px;
+}
+#content .actions {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.full {
+  width: 100%;
+}
+#content label {
+  display: block;
+  font-size: 13px;
+  font-weight: 550;
+}
+#content label input,
+#content label select {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+  font-weight: 400;
+  font-size: 15px;
+}
+#content form {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.dropzone {
+  width: 100%;
+  min-height: 140px;
+  flex-direction: column;
+  align-items: center;
+  border: 1.5px dashed #aaa5ea;
+  border-radius: 12px;
+  background: #f7f7ff;
+  color: #5349d3;
+  padding: 16px;
+  font-size: 15px;
+}
+.dropzone:hover,
+.dropzone.over {
+  background: #eeedff;
+  border-color: var(--brand);
+}
+.dropzone small {
+  font-weight: 400;
+  color: var(--sub);
+  font-size: 12px;
+}
+code {
+  font: 12px/1.6 var(--mono);
+  background: #f1f2f6;
+  border-radius: 4px;
+  padding: 3px 5px;
+  overflow-wrap: anywhere;
+}
+#content .error {
+  color: #bd3e2d;
+  font-weight: 500;
+}
+.choice {
+  white-space: normal;
+  text-align: left;
+  justify-content: space-between;
+  border: 1px solid var(--line);
+  padding: 15px;
+  border-radius: 12px;
+  gap: 12px;
+}
+.choice:hover {
+  background: #f8f7ff;
+}
+.choice div {
+  flex: 1;
+}
+.detail {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+.detail span:first-child {
+  color: var(--sub);
+}
+.detail span:not(:first-child) {
+  text-align: right;
+}
+.detail.head {
+  font-weight: 600;
+}
+.mutebox {
+  padding: 12px 15px;
+  border-radius: 9px;
+  background: #f7f8fb;
+  font-size: 12px;
+  line-height: 1.75;
+  color: #606780;
+}
+textarea {
+  display: block;
+  width: 100%;
+  height: 210px;
+  resize: vertical;
+  font: 12px/1.6 var(--mono);
+  background: #f9fafc;
+}
+.empty {
+  padding: 30px 14px;
+  text-align: center;
+  color: var(--sub);
+  font-size: 13px;
+}
+.empty i {
+  display: flex;
+  color: #689a88;
+  margin: 15px auto;
+}
+.empty strong {
+  color: var(--text);
+  font-size: 15px;
+  display: block;
+  margin-bottom: 6px;
+}
+#toast {
+  position: fixed;
+  bottom: 25px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  padding: 12px 20px;
+  border-radius: 10px;
+  background: #24263a;
+  color: white;
+  font-size: 13px;
+  text-align: center;
+  min-width: 220px;
+}
+@media (max-width: 1000px) {
+  .wrap {
+    width: 94%;
+  }
+  .plot,
+  .incidents {
+    padding-left: 17px;
+    padding-right: 17px;
+  }
+  .grid {
+    gap: 12px;
+    grid-template-columns: minmax(0, 1fr) 318px;
+  }
+  #stats {
+    gap: 15px;
+  }
+  .table {
+    margin-top: 12px;
+  }
+  .heading {
+    margin: 25px 0 20px;
+  }
+}
+@media (max-width: 820px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .plot {
+    min-height: 0;
+  }
+  .wrap {
+    width: 92%;
+  }
+  .incidents {
+    padding-top: 17px;
+  }
+  #flags {
+    max-height: 267px;
+  }
+  .flag {
+    min-height: 74px;
+  }
+  h1 {
+    font-size: 23px;
+  }
+  .meta {
+    font-size: 12px;
+  }
+  .btn {
+    padding: 0 12px;
+    font-size: 13px;
+  }
+  .heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .heading .actions {
+    width: 100%;
+  }
+  .heading .btn {
+    flex: 1;
+  }
+  .stat strong {
+    font-size: 24px;
+  }
+  #stats {
+    gap: 5vw;
+  }
+  .scroll {
+    scrollbar-width: thin;
+  }
+  table {
+    min-width: 745px;
+  }
+  .table-head {
+    padding: 16px 17px;
+  }
+  .bar {
+    height: 58px;
+  }
+  .brand {
+    font-size: 19px;
+  }
+  .brand svg {
+    width: 30px;
+  }
+  .grid {
+    gap: 14px;
+  }
+}
+@media (max-width: 560px) {
+  .wrap {
+    width: calc(100% - 28px);
+  }
+  .bar .sep,
+  .safe,
+  .table-head .sep {
+    display: none;
+  }
+  .heading {
+    margin: 20px 2px 15px;
+  }
+  .plot,
+  .incidents {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  .stat strong {
+    font-size: 21px;
+  }
+  .stat small {
+    font-size: 11px;
+  }
+  #stats {
+    gap: 4vw;
+  }
+  .unit {
+    font-size: 12px;
+  }
+  .plot {
+    padding-top: 15px;
+  }
+  .tools {
+    gap: 9px;
+  }
+  .switch button {
+    min-width: 55px;
+    padding: 0 7px;
+  }
+  .legend {
+    font-size: 11px;
+    gap: 10px;
+  }
+  #plot-note {
+    font-size: 10px;
+  }
+  .table-head {
+    flex-wrap: wrap;
+    padding: 15px 13px;
+  }
+  .table-head .tools {
+    gap: 8px;
+  }
+  .table-head .quiet,
+  .table-head select {
+    font-size: 12px;
+  }
+  .table-head select {
+    padding: 4px;
+  }
+  h2 {
+    font-size: 15px;
+  }
+  .table-head .count {
+    display: none;
+  }
+  footer {
+    flex-wrap: wrap;
+    gap: 4px;
+    font-size: 11px;
+  }
+  #content {
+    padding: 16px;
+  }
+  .modal-head {
+    padding: 14px 16px;
+  }
+  .line {
+    gap: 7px;
+  }
+  .meta {
+    gap: 5px;
+  }
+  .meta i {
+    display: none;
+  }
+  .paging {
+    padding: 10px 14px;
+  }
+  .badge {
+    font-size: 11px;
+    padding: 0 5px;
+  }
+  #graph {
+    height: 173px;
+  }
+  .track {
+    width: 40px;
+  }
+  td:first-child,
+  th:first-child {
+    padding-left: 14px;
+  }
+  .heading h1 {
+    font-size: 22px;
+  }
+  .brand {
+    gap: 7px;
+  }
+  .table {
+    margin-top: 14px;
+  }
+  .btn {
+    min-height: 39px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+#axis {
+  font-size: 12px;
+  color: var(--brand);
+  font-weight: 500;
+}
+.stat {
+  min-width: 0;
+}
+.stat strong {
+  overflow-wrap: anywhere;
+}
+.meta {
+  row-gap: 4px;
+}
+#range {
+  color: var(--brand);
+}
+@media (max-width: 560px) {
+  .meta {
+    font-size: 11px;
+  }
+  .meta button {
+    font-size: 11px;
+  }
+  #stats {
+    gap: 3.4vw;
+  }
+  .stat strong {
+    font-size: 19px;
+  }
+}
+.pair {
+  background: #f7f8fc;
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.trio {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.pair input {
+  min-width: 0;
+}
+.pair h3 {
+  color: var(--brand);
+}
+#content .pair input {
+  padding: 5px 7px;
+  font-size: 13px;
+}
+#content .pair label {
+  font-size: 12px;
+}
+.pair input[type='datetime-local'] {
+  max-width: 100%;
+}
+#content input {
+  min-width: 0;
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <div class="brand">
+          <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <rect x="1" y="1" width="34" height="34" rx="10" fill="#5548e8" />
+            <path
+              d="M21.6 26.9A10 10 0 1 1 27 20"
+              stroke="#fff"
+              stroke-width="3.4"
+              stroke-linecap="round"
+            />
+            <path d="m20 20 8 8" stroke="#fff" stroke-width="3.4" stroke-linecap="round" />
+            <circle cx="17.3" cy="17.3" r="3.3" fill="#bbb7ff" /></svg
+          >QuotaReceipt
+        </div>
+        <div class="tools">
+          <span class="safe"><i data-icon="shield"></i>仅在本机处理</span><span class="sep"></span
+          ><button class="quiet" id="guide"><i data-icon="book"></i>使用指南</button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="heading">
+        <div>
+          <div class="line">
+            <h1>Codex 额度复盘</h1>
+            <button id="source" class="badge"></button>
+          </div>
+          <div id="period" class="meta"></div>
+        </div>
+        <div class="actions">
+          <button class="btn" id="export"><i data-icon="download"></i>导出报告</button>
+          <button class="btn primary" id="import"><i data-icon="upload"></i>导入日志</button>
+        </div>
+      </section>
+      <div id="notice" hidden></div>
+      <section class="grid">
+        <article class="panel plot">
+          <div class="spread">
+            <h2>剩余额度走势</h2>
+            <div class="switch" id="switch">
+              <button data-meter="10080">周额度</button><button data-meter="300">5 小时</button>
+            </div>
+          </div>
+          <div id="stats"></div>
+          <div
+            id="graph"
+            tabindex="0"
+            role="group"
+            aria-label="剩余额度时间线，用左右键查看，回车打开详情"
+          ></div>
+          <div class="legend">
+            <span><b class="swatch"></b>剩余额度</span><span><b class="ring"></b>待核查读数</span
+            ><span id="plot-note"></span>
+          </div>
+        </article>
+        <article class="panel incidents">
+          <div class="spread">
+            <h2>待核查事件 <span id="flag-count" class="count"></span></h2>
+            <button id="rules" class="plain" title="调整核查规则" aria-label="调整核查规则">
+              <i data-icon="tune"></i>
+            </button>
+          </div>
+          <div id="flags"></div>
+          <div class="fine"><i data-icon="info"></i>标记仅供复核，无法据此判定扣费错误。</div>
+        </article>
+      </section>
+      <section class="panel table">
+        <div class="spread table-head">
+          <div class="line">
+            <h2>读数明细</h2>
+            <span id="row-count" class="count"></span>
+          </div>
+          <div class="tools">
+            <button class="quiet colored" id="compare">
+              <i data-icon="compare"></i>核对用量页
+            </button>
+            <span class="sep"></span
+            ><select id="filter" aria-label="筛选读数">
+              <option value="all">全部读数</option>
+              <option value="alert">仅待核查</option>
+              <option value="credit">点数变动</option>
+              <option value="reset">重置时间变动</option>
+            </select>
+          </div>
+        </div>
+        <div id="checks"></div>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th><button id="sort">采样时间 ↓</button></th>
+                <th>剩余额度</th>
+                <th>相邻变化</th>
+                <th>预计重置时间</th>
+                <th>点数余额</th>
+                <th>核查标记</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="records"></tbody>
+          </table>
+        </div>
+        <div class="spread paging">
+          <div id="position"></div>
+          <div class="tools">
+            <button class="plain" aria-label="上一页" id="prev"><i data-icon="left"></i></button
+            ><span id="pages"></span
+            ><button class="plain" aria-label="下一页" id="next"><i data-icon="right"></i></button>
+          </div>
+        </div>
+      </section>
+      <footer class="spread">
+        <span>QuotaReceipt &nbsp;·&nbsp; 1.0.0</span
+        ><span>独立工具 &nbsp;·&nbsp; 数据仅保留至刷新或关闭页面</span>
+      </footer>
+    </main>
+    <dialog id="modal" aria-labelledby="dialog-title">
+      <div class="spread modal-head">
+        <h2 id="dialog-title"></h2>
+        <button class="plain" id="close" aria-label="关闭"><i data-icon="x"></i></button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+    <script>
+      // src/engine.js
+/* QuotaReceipt — strict field projection. No raw event or free text is retained. */
+const Engine = (() => {
+  'use strict';
+  /**
+   * Snapshot fields are the only input-derived fields available to exports.
+   * Times use epoch milliseconds. Percentages always mean remaining allowance.
+   * @typedef {Object} Snapshot
+   * @property {number} timestamp
+   * @property {300|10080} windowMinutes
+   * @property {number} remaining
+   * @property {number|null} resetAt
+   * @property {number|null} balance
+   * @property {number|null} resetCount
+   * @property {'log'|'snapshot'|'csv'|'manual'} source
+   * @property {boolean} [ambiguous] Same time and window, conflicting readings.
+   */
+  const MINUTE_MS = 60000;
+  const RAPID_RESET_MS = 30 * MINUTE_MS;
+  const PAGE_TOLERANCE_MS = 2 * MINUTE_MS;
+  const MAX_READINGS = 200000;
+  const round = (n) => Math.round(n * 1e6) / 1e6;
+  const num = (n) =>
+    typeof n === 'number'
+      ? Number.isFinite(n)
+        ? n
+        : null
+      : typeof n === 'string' && /^\d+(\.\d+)?$/.test(n.trim()) && Number.isFinite(+n)
+        ? +n
+        : null;
+  function time(v) {
+    let n = num(v);
+    if (n != null) n = n < 1e11 ? n * 1000 : n;
+    else if (
+      typeof v === 'string' &&
+      /^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d(\.\d+)?)?(Z|[+-]\d\d:\d\d)$/i.test(v)
+    ) {
+      n = Date.parse(v);
+      const date = new Date(v.slice(0, 10) + 'T00:00:00Z');
+      if (
+        !Number.isFinite(n) ||
+        !Number.isFinite(date.getTime()) ||
+        date.toISOString().slice(0, 10) !== v.slice(0, 10)
+      )
+        return null;
+    } else return null;
+    return n >= Date.UTC(2020, 0, 1) && n < Date.UTC(2100, 0, 1) ? Math.round(n) : null;
+  }
+  const iso = (t) => (t == null ? '' : new Date(t).toISOString());
+  const stats = () => ({
+    lines: 0,
+    invalid: 0,
+    ignored: 0,
+    duplicate: 0,
+    missing: 0,
+    badOptional: 0,
+    legacy: 0,
+    skipped: 0,
+  });
+  const csvHead = 'timestamp,window_minutes,remaining_percent,resets_at,balance,reset_count';
+  const collect = () => ({ data: [], stats: stats(), accounts: new Set(), plans: new Set() });
+  // Never turn unavailable telemetry into a zero balance. Optional fields
+  // are independently validated so one malformed value cannot erase a sample.
+  function store(b, t, m, r, z, c, k, source) {
+    m = num(m);
+    r = num(r);
+    if (![10080, 300].includes(m) || t == null || r == null || r < 0 || r > 100) {
+      b.stats.invalid++;
+      return;
+    }
+    const reset = time(z);
+    let balance = num(c),
+      count = num(k);
+    if (balance != null && (balance < 0 || balance > 1e12)) balance = null;
+    if (count != null && (!Number.isSafeInteger(count) || count < 0)) count = null;
+    for (const [orig, parsed] of [
+      [z, reset],
+      [c, balance],
+      [k, count],
+    ]) {
+      if (orig != null && orig !== '' && parsed == null) b.stats.badOptional++;
+    }
+    if (b.data.length >= MAX_READINGS)
+      throw Error('一次最多读取 20 万条额度快照，请按日期分批导入。');
+    b.data.push({
+      timestamp: t,
+      windowMinutes: m,
+      remaining: round(r),
+      resetAt: reset,
+      balance: balance == null ? null : round(balance),
+      resetCount: count,
+      source,
+    });
+  }
+  /** Normalize CLI token_count events and timestamped account RPC results. */
+  function ingest(b, o) {
+    if (!o || typeof o !== 'object' || Array.isArray(o)) {
+      b.stats.invalid++;
+      return;
+    }
+    const t = time(o.timestamp ?? o.observed_at ?? o.observedAt);
+    const isLog = o.type === 'event_msg' && o.payload?.type === 'token_count';
+    if (o.type && !isLog && o.type !== 'token_count') {
+      b.stats.ignored++;
+      return;
+    }
+    const base = isLog ? o.payload : (o.result ?? o.params ?? o);
+    const byId = base.rateLimitsByLimitId ?? base.rate_limits_by_limit_id;
+    const a =
+      byId?.codex ??
+      base.rate_limits ??
+      base.rateLimits ??
+      (base.primary || base.secondary ? base : null);
+    if (!a) {
+      b.stats.missing++;
+      return;
+    }
+    const id = a.limit_id ?? a.limitId;
+    if (id != null && id !== 'codex') {
+      b.stats.ignored++;
+      return;
+    }
+    if (!t || !(a.primary || a.secondary)) {
+      b.stats.invalid++;
+      return;
+    }
+    if (id == null && byId?.codex == null) b.stats.legacy++;
+    const account =
+      base.accountId ??
+      base.account_id ??
+      a.accountId ??
+      a.account_id ??
+      o.accountId ??
+      o.account_id;
+    // IDs are used only for a local mixed-account check and discarded on commit.
+    if (typeof account === 'string' && account) b.accounts.add(account);
+    const plan = a.planType ?? a.plan_type;
+    if (typeof plan === 'string' && plan) b.plans.add(plan);
+    const credits = a.credits?.unlimited === true ? null : a.credits?.balance;
+    const count =
+      base.rateLimitResetCredits?.availableCount ??
+      base.rate_limit_reset_credits?.available_count ??
+      a.rateLimitResetCredits?.availableCount ??
+      a.rate_limit_reset_credits?.available_count;
+    // The weekly window can appear in either position, depending on the plan.
+    for (const w of [a.primary, a.secondary])
+      if (w) {
+        const used = num(w.used_percent ?? w.usedPercent);
+        const m = num(w.window_minutes ?? w.windowDurationMins);
+        if (m && ![300, 10080].includes(m)) {
+          b.stats.ignored++;
+          continue;
+        }
+        store(
+          b,
+          t,
+          m,
+          used == null ? null : 100 - used,
+          w.resets_at ?? w.resetsAt,
+          credits,
+          count,
+          isLog ? 'log' : 'snapshot',
+        );
+      }
+  }
+  function line(b, raw, csv = false) {
+    const l = raw.trim();
+    if (!l) return;
+    b.stats.lines++;
+    if (csv) {
+      if (l === csvHead) return;
+      const cells = l.split(',').map((x) => x.trim().replace(/^"(.*)"$/, '$1'));
+      if (cells.length < 3 || cells.length > 6) {
+        b.stats.invalid++;
+        return;
+      }
+      const [ts, m, r, z, c, k] = cells;
+      store(b, time(ts), m, r, z, c, k, 'csv');
+      return;
+    }
+    let obj;
+    try {
+      obj = JSON.parse(l);
+    } catch {
+      b.stats.invalid++;
+      return;
+    }
+    ingest(b, obj);
+  }
+  /** Sort before collapsing duplicates. An exact repeat is harmless, but
+   * two values at one timestamp are kept and excluded from trend comparisons.
+   */
+  function finish(b) {
+    if (b.accounts.size > 1) throw Error('检测到多个账号。请分别导入同一账号、同一工作区的记录。');
+    if (b.plans.size > 1)
+      throw Error('检测到不同套餐。请按套餐分批导入，以免把换档误判为额度变化。');
+    const data = [],
+      seen = new Set();
+    for (const p of b.data.sort((a, b) => a.timestamp - b.timestamp)) {
+      const key = [
+        p.timestamp,
+        p.windowMinutes,
+        p.remaining,
+        p.resetAt,
+        p.balance,
+        p.resetCount,
+      ].join('/');
+      if (seen.has(key)) {
+        b.stats.duplicate++;
+        continue;
+      }
+      seen.add(key);
+      data.push(p);
+    }
+    const prev = new Map();
+    for (const p of data) {
+      const a = prev.get(p.windowMinutes);
+      if (a && a.timestamp === p.timestamp) {
+        a.ambiguous = true;
+        p.ambiguous = true;
+      }
+      prev.set(p.windowMinutes, p);
+    }
+    return { data, stats: b.stats };
+  }
+  const titles = {
+    drop: '额度快速下降',
+    flip: '重置时间折返',
+    back: '重置时间提前',
+    rebound: '窗口内额度回升',
+    balance: '额度尚余，点数减少',
+    spent: '重置次数减少，额度未回升',
+    conflict: '同一时刻读数不一致',
+    compare: '页面与日志有差异',
+  };
+  const english = {
+    drop: 'Rapid decrease',
+    flip: 'Previous reset time returned',
+    back: 'Reset time moved earlier',
+    rebound: 'Remaining allowance rose in the same window',
+    balance: 'Credit balance fell with allowance still showing',
+    spent: 'Fewer saved resets without visible recovery',
+    conflict: 'Conflicting readings at the same timestamp',
+    compare: 'UI and nearby log differ',
+  };
+  const advice = {
+    drop: '请对照这段时间的长任务、并发会话和 ChatGPT 共享用量。仅凭读数无法归因到单个请求。',
+    flip: '此前的重置时间再次出现。请刷新用量页，核对工作区、重置历史和读数是否稳定。',
+    back: '预计重置时间向前移动。建议核对是否切换过工作区、套餐或用过重置。',
+    rebound: '同一重置时间下，可用比例回升。请检查延迟更新、补发额度或跨设备同步。',
+    balance:
+      '检查另一额度窗口是否耗尽，以及共享用量、模型和点数明细。这里只记录同时出现的两个变化。',
+    spent: '请对照重置历史中的使用与到期时间。两次采样之间可能发生过重置后再次消耗。',
+    conflict: '同一时间出现多组读数。请确认账号和工作区，并检查多个客户端是否同时写入。',
+    compare: '页面值由你手动输入。请核对两个时间点之间的活动和页面刷新延迟。',
+  };
+  /**
+   * Analyze one meter at a time, in chronological order.
+   * @param {Snapshot[]} points
+   * @param {number} threshold Percentage points lost before flagging a run.
+   * @param {number} minutes Maximum duration of one run or adjacent comparison.
+   * @param {Array<{timestamp:number,remaining:number}>} manual UI readings.
+   */
+  function analyze(points, threshold = 15, minutes = 15, manual = []) {
+    const flags = [],
+      byIndex = new Map(),
+      period = minutes * MINUTE_MS;
+    let start = 0,
+      lastReset = null,
+      older = null,
+      previousChange = -Infinity;
+    const push = (kind, i, j = i - 1, extra = {}) => {
+      const v = { kind, i, j, a: points[j], b: points[i], ...extra };
+      flags.push(v);
+      if (!byIndex.has(i)) byIndex.set(i, []);
+      byIndex.get(i).push(v);
+    };
+    for (let i = 0; i < points.length; i++) {
+      const p = points[i],
+        a = points[i - 1];
+      if (!a) {
+        lastReset = p.resetAt;
+        continue;
+      }
+      if (p.timestamp === a.timestamp) {
+        push('conflict', i);
+        start = i;
+        lastReset = p.resetAt;
+        older = null;
+        continue;
+      }
+      if (
+        p.ambiguous ||
+        a.ambiguous ||
+        points[i + 1]?.timestamp === p.timestamp ||
+        points[i - 2]?.timestamp === a.timestamp
+      ) {
+        start = i;
+        lastReset = p.resetAt;
+        older = null;
+        continue;
+      }
+      const changed = a.resetAt !== p.resetAt;
+      const crossing = a.resetAt != null && a.timestamp < a.resetAt && p.timestamp >= a.resetAt;
+      // A → B → A is a clock reversal. Don't add its apparent drop to usage.
+      if (changed && p.resetAt != null && lastReset != null) {
+        if (p.resetAt === older && p.timestamp - previousChange <= RAPID_RESET_MS) push('flip', i);
+        else if (p.resetAt < lastReset && !crossing) push('back', i);
+        older = lastReset;
+        previousChange = p.timestamp;
+      }
+      lastReset = p.resetAt;
+      if (p.resetAt == null) older = null;
+      const close = p.timestamp - a.timestamp <= period;
+      if (
+        close &&
+        p.resetCount != null &&
+        a.resetCount != null &&
+        p.resetCount < a.resetCount &&
+        p.remaining <= a.remaining
+      )
+        push('spent', i);
+      if (
+        !crossing &&
+        !changed &&
+        close &&
+        a.balance != null &&
+        p.balance != null &&
+        p.balance < a.balance &&
+        Math.min(a.remaining, p.remaining) > 0
+      )
+        push('balance', i);
+      if (!changed && !crossing && p.resetAt != null && close && p.remaining - a.remaining >= 5)
+        push('rebound', i);
+      if (crossing || changed || !close || p.remaining > a.remaining) {
+        start = i;
+        continue;
+      }
+      // A non-increasing run has its largest value at the left edge.
+      // Slide this edge forward, then restart after each threshold crossing.
+      while (start < i && p.timestamp - points[start].timestamp > period) start++;
+      if (round(points[start].remaining - p.remaining) >= threshold) {
+        push('drop', i, start);
+        start = i;
+      }
+    }
+    const comparisons = [];
+    for (const m of manual) {
+      if (!points.length) continue;
+      let i = 0;
+      for (let j = 1; j < points.length; j++)
+        if (
+          Math.abs(m.timestamp - points[j].timestamp) < Math.abs(m.timestamp - points[i].timestamp)
+        )
+          i = j;
+      const p = points[i],
+        within = !p.ambiguous && Math.abs(m.timestamp - p.timestamp) <= PAGE_TOLERANCE_MS;
+      const diff = round(Math.abs(m.remaining - p.remaining));
+      comparisons.push({ i, p, pageReading: m, within, diff });
+      if (within && diff >= 5) push('compare', i, i, { manual: m });
+    }
+    return { flags: flags.sort((a, b) => a.i - b.i), byIndex, comparisons };
+  }
+  function csv(points) {
+    return (
+      [
+        csvHead,
+        ...points.map((p) =>
+          [
+            iso(p.timestamp),
+            p.windowMinutes,
+            p.remaining,
+            iso(p.resetAt),
+            p.balance,
+            p.resetCount,
+          ].join(','),
+        ),
+      ].join('\r\n') + '\r\n'
+    );
+  }
+  const windowName = (m) => (m === 10080 ? '周额度' : '5 小时额度');
+  /** Emit observations with supporting readings in UTC. The export does not
+   * interpolate any original JSON, filename, account identifier, or prompt.
+   */
+  function report({ points, result, threshold, minutes, mode, stats }) {
+    if (!points.length) return '';
+    const label =
+      mode === 'manual'
+        ? 'Manually entered UI readings (no local logs)'
+        : mode === 'sample'
+          ? 'SYNTHETIC DEMO — DO NOT SUBMIT'
+          : mode === 'case'
+            ? 'PUBLIC EXAMPLE #71487 — DO NOT SUBMIT'
+            : 'User-supplied observations';
+    const row = (p) =>
+      [
+        iso(p.timestamp),
+        p.remaining + '%',
+        iso(p.resetAt) || '—',
+        p.balance ?? '—',
+        p.resetCount ?? '—',
+        p.source,
+      ].join(' | ');
+    const lines = [
+      '# Codex allowance review · ' + label,
+      '',
+      'Could you verify the applicable window, reset history and credit ledger at the times below? Please check whether these values reflect shared usage, delayed updates or a change in entitlement.',
+      '',
+      '- Meter: Codex · ' + points[0].windowMinutes + ' min · all timestamps UTC',
+      '- Scope: ' +
+        iso(points[0].timestamp) +
+        ' to ' +
+        iso(points.at(-1).timestamp) +
+        ' · ' +
+        points.length +
+        ' readings',
+      '- Review flags: ' +
+        result.flags.length +
+        ' · rapid drop threshold: ' +
+        threshold +
+        ' percentage points in ' +
+        minutes +
+        ' minutes',
+      '- Import (all windows): ' +
+        stats.duplicate +
+        ' duplicate readings, ' +
+        stats.invalid +
+        ' invalid rows/windows, ' +
+        stats.badOptional +
+        ' invalid optional fields, ' +
+        stats.skipped +
+        ' oversized lines, ' +
+        stats.legacy +
+        ' entries without an explicit meter ID, ' +
+        stats.missing +
+        ' missing snapshots.',
+      '- Missing values are unknown. These are sampled observations, not a full ledger. They cannot prove an incorrect debit or attribute activity to a particular task.',
+      '',
+      '## Observations',
+      '',
+    ];
+    const ids = new Set([0, points.length - 1]);
+    for (const f of result.flags) {
+      ids.add(f.i);
+      ids.add(f.j);
+      if (f.kind === 'flip') {
+        let j = f.j;
+        while (j > 0 && points[j - 1].resetAt === f.a.resetAt) j--;
+        if (j > 0) ids.add(j - 1);
+        if (f.i + 1 < points.length) ids.add(f.i + 1);
+      }
+      const addendum =
+        f.kind === 'spent'
+          ? ' · saved resets ' + f.a.resetCount + ' → ' + f.b.resetCount
+          : f.kind === 'balance'
+            ? ' · credit balance ' + f.a.balance + ' → ' + f.b.balance
+            : f.kind === 'flip' || f.kind === 'back'
+              ? ' · next reset ' + iso(f.a.resetAt) + ' → ' + iso(f.b.resetAt)
+              : '';
+      lines.push(
+        '- ' +
+          iso(f.b.timestamp) +
+          ' · ' +
+          english[f.kind] +
+          ' · ' +
+          (f.manual
+            ? 'UI ' + f.manual.remaining + '% vs record ' + f.b.remaining + '%'
+            : f.a.remaining + '% → ' + f.b.remaining + '% from ' + iso(f.a.timestamp)) +
+          addendum,
+      );
+    }
+    if (!result.flags.length)
+      lines.push(
+        'No matching flags under the selected rules. This does not verify the billing outcome.',
+      );
+    if (result.comparisons.length)
+      lines.push(
+        '',
+        '## Manually entered page readings',
+        '',
+        ...result.comparisons.map((v) => {
+          if (v.within) ids.add(v.i);
+          return (
+            '- ' +
+            iso(v.pageReading.timestamp) +
+            ' · ' +
+            v.pageReading.remaining +
+            '% · ' +
+            (v.within
+              ? 'nearest record ' + iso(v.p.timestamp) + ' (' + v.p.remaining + '%)'
+              : 'no unambiguous record within two minutes')
+          );
+        }),
+      );
+    lines.push(
+      '',
+      '## Supporting readings',
+      '',
+      'UTC | Remaining | Next reset UTC | Credit balance | Saved resets | Source',
+      '---|---:|---|---:|---:|---',
+    );
+    // Avoid exceeding the browser's function argument limit on large imports.
+    for (const i of [...ids].sort((a, b) => a - b)) lines.push(row(points[i]));
+    lines.push(
+      '',
+      'Generated locally with QuotaReceipt. Check the account and workspace separately before sharing.',
+    );
+    return lines.join('\n');
+  }
+  return {
+    round,
+    time,
+    iso,
+    stats,
+    collect,
+    line,
+    ingest,
+    finish,
+    analyze,
+    csv,
+    report,
+    titles,
+    english,
+    advice,
+    windowName,
+    csvHead,
+  };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = Engine;
+
+// src/app.js
+'use strict';
+const E = Engine,
+  $ = (id) => document.getElementById(id);
+const icons = {
+  shield: '<path d="M12 2 4 5v6c0 5 4 9 8 11 4-2 8-6 8-11V5z"/><path d="m8.5 11.5 2.5 2.4 4.5-5"/>',
+  book: '<path d="M12 6c-3-2-6-2.5-10-2v15c4-.5 7 0 10 2 3-2 6-2.5 10-2V4c-4-.5-7 0-10 2v15"/>',
+  upload: '<path d="M12 16V3M6.5 8.5 12 3l5.5 5.5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/>',
+  download: '<path d="M12 3v13m-5.5-5.5L12 16l5.5-5.5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/>',
+  tune: '<path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.25"/><circle cx="15" cy="17" r="2.25"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.2"/>',
+  x: '<path d="m6 6 12 12M18 6 6 18"/>',
+  down: '<path d="m6 9 6 6 6-6"/>',
+  right: '<path d="m9 6 6 6-6 6"/>',
+  left: '<path d="m15 6-6 6 6 6"/>',
+  compare: '<rect x="4" y="3" width="14" height="18" rx="2"/><path d="M8 8h6m-6 4h3m2 4 3 3 6-7"/>',
+  trend: '<path d="m2 6 8 8 4-4 8 8m0-7v7h-7"/>',
+  reset: '<path d="M3 5v5h5m-5 0a9 9 0 1 1 2 8m7-11v6l4 2"/>',
+  coins:
+    '<ellipse cx="10" cy="6" rx="7" ry="3"/><path d="M3 6v5c0 2 3 3 7 3M3 11v5c0 2 3 3 6 3M17 6v3"/><circle cx="16.5" cy="16" r="5"/>',
+  check: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+  file: '<path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6m-6 4h4"/>',
+  database:
+    '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/>',
+};
+function icon(k, n = 16) {
+  return (
+    '<i aria-hidden="true"><svg width="' +
+    n +
+    '" height="' +
+    n +
+    '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8">' +
+    icons[k] +
+    '</svg></i>'
+  );
+}
+document.querySelectorAll('[data-icon]').forEach((i) => (i.outerHTML = icon(i.dataset.icon)));
+
+const number = (n) => (n == null ? '—' : n.toLocaleString('en-US', { maximumFractionDigits: 6 }));
+const pct = (n) => (n == null ? '—' : number(n) + '%');
+let offset = 8;
+const stamp = (t) => (t == null ? '' : new Date(t + offset * 3600000).toISOString());
+const fmt = (t, from = 5, to = 16) =>
+  t == null ? '—' : stamp(t).slice(from, to).replace('T', ' ');
+const hm = (t) => fmt(t, 11, 16),
+  zone = () => (offset ? 'UTC+8' : 'UTC');
+const elapsed = (a, b) => {
+  const s = Math.round((b.timestamp - a.timestamp) / 1000);
+  return s < 60
+    ? s + ' 秒'
+    : s < 3600
+      ? E.round(Math.round(s / 6) / 10) + ' 分钟'
+      : Math.round(s / 360) / 10 + ' 小时';
+};
+const tone = (k) =>
+  k === 'drop'
+    ? ['coral', 'trend']
+    : k === 'balance'
+      ? ['amber', 'coins']
+      : ['iris', k === 'compare' || k === 'conflict' ? 'compare' : 'reset'];
+const glyph = (color, name) => '<span class="glyph ' + color + '">' + icon(name, 19) + '</span>';
+// pack holds all imported readings. points and result only include the current
+// window and time interval. Table filters and paging never affect the report.
+let pack,
+  mode,
+  meter = 10080,
+  points,
+  result,
+  threshold = 15,
+  minutes = 15,
+  manual = [],
+  page = 0,
+  reverse = true,
+  toastTimer;
+let flagPage = 0,
+  bySample = false,
+  range = null;
+const pageSize = 10;
+function toast(t) {
+  $('toast').textContent = t;
+  $('toast').hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => ($('toast').hidden = true), 4100);
+}
+function close() {
+  $('modal').close();
+}
+function modal(title, html) {
+  $('dialog-title').textContent = title;
+  $('content').innerHTML = html;
+  if (!$('modal').open) $('modal').showModal();
+  $('modal').scrollTop = 0;
+}
+$('close').onclick = close;
+$('modal').addEventListener('click', (e) => {
+  if (e.target === $('modal')) {
+    const b = e.target.getBoundingClientRect();
+    if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom)
+      close();
+  }
+});
+// Replace the active dataset only after the entire batch has passed validation.
+function loadData(next, kind) {
+  pack = next;
+  mode = kind;
+  manual = [];
+  range = null;
+  const span = next.data.at(-1).timestamp - next.data[0].timestamp;
+  bySample =
+    span > 6 * 3600000 &&
+    next.data.some((p, i) => i > 0 && p.timestamp - next.data[i - 1].timestamp > span / 5);
+  meter = pack.data.some((p) => p.windowMinutes === 10080) ? 10080 : 300;
+  reverse = true;
+  $('filter').value = 'all';
+  close();
+  render();
+}
+/** Recompute the analysis when the window, selection, or rules change. */
+function render() {
+  page = 0;
+  flagPage = 0;
+  points = pack.data.filter(
+    (p) =>
+      p.windowMinutes === meter && (!range || (p.timestamp >= range[0] && p.timestamp <= range[1])),
+  );
+  result = E.analyze(
+    points,
+    threshold,
+    minutes,
+    manual.filter(
+      (v) =>
+        v.windowMinutes === meter &&
+        (!range || (v.timestamp >= range[0] && v.timestamp <= range[1])),
+    ),
+  );
+  const first = points[0],
+    last = points.at(-1);
+  $('source').innerHTML =
+    (mode === 'sample'
+      ? '示例数据'
+      : mode === 'case'
+        ? '公开案例'
+        : mode === 'manual'
+          ? '手动录入'
+          : '已导入') + icon('down', 13);
+  $('source').classList.toggle('live', mode === 'import' || mode === 'manual');
+  $('period').innerHTML =
+    icon('calendar', 15) +
+    fmt(first.timestamp, 0) +
+    ' – ' +
+    (fmt(first.timestamp, 0, 10) === fmt(last.timestamp, 0, 10)
+      ? hm(last.timestamp)
+      : fmt(last.timestamp, 0)) +
+    ' <button id="tz" title="切换 UTC 与北京时间">' +
+    zone() +
+    '</button> · ' +
+    number(points.length) +
+    ' 次采样 <button id="range">' +
+    (range ? '已限定时段' : '限定时段') +
+    '</button>';
+  $('range').onclick = chooseRange;
+  $('tz').onclick = () => {
+    offset = offset ? 0 : 8;
+    render();
+  };
+  $('notice').hidden = mode === 'sample';
+  const s = pack.stats;
+  $('notice').innerHTML =
+    mode === 'case'
+      ? '公开案例 · GitHub #71487 的 7 组读数。打开重置时间折返事件，核对四次相邻采样。<button id="clear">返回示例</button>'
+      : (mode === 'manual' ? '手动记录共 ' : '本次导入共 ') +
+        number(pack.data.length) +
+        ' 条快照（所有窗口），已去重 ' +
+        s.duplicate +
+        ' 条。' +
+        (s.invalid + s.skipped + s.badOptional > 0 ? '有无效或超长记录，请检查导入详情。' : '') +
+        '<button id="details">导入详情</button><button id="clear">清除数据</button>';
+  $('clear').onclick = () => loadData(sample(), 'sample');
+  if ($('details')) {
+    if (mode === 'manual') {
+      $('details').textContent = '修改读数';
+      $('details').onclick = () => pairDialog(true);
+    } else $('details').onclick = importStats;
+  }
+  document.querySelectorAll('[data-meter]').forEach((btn) => {
+    btn.disabled = !pack.data.some((p) => p.windowMinutes === +btn.dataset.meter);
+    btn.setAttribute('aria-pressed', +btn.dataset.meter === meter);
+    btn.onclick = () => {
+      meter = +btn.dataset.meter;
+      range = null;
+      $('filter').value = 'all';
+      render();
+    };
+  });
+  function stat(name, value, unit = '') {
+    return (
+      '<div class="stat"><small>' +
+      name +
+      '</small><strong>' +
+      value +
+      '<span class="unit">' +
+      unit +
+      '</span></strong></div>'
+    );
+  }
+  let max = null;
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1],
+      b = points[i];
+    if (
+      !a.ambiguous &&
+      !b.ambiguous &&
+      a.timestamp !== b.timestamp &&
+      a.resetAt === b.resetAt &&
+      b.timestamp - a.timestamp <= minutes * 60000 &&
+      !(a.resetAt && a.timestamp < a.resetAt && b.timestamp >= a.resetAt)
+    )
+      max = Math.max(max ?? 0, E.round(a.remaining - b.remaining));
+  }
+  $('stats').innerHTML = [
+    stat('末次剩余', last.ambiguous ? '冲突' : number(last.remaining), last.ambiguous ? '' : '%'),
+    stat('最大相邻降幅', number(max), max == null ? '' : '百分点'),
+    stat('末次点数余额', last.ambiguous ? '—' : number(last.balance)),
+  ].join('<span class="sep"></span>');
+  $('stats').children[2].title =
+    '相邻采样间隔不超过 ' + minutes + ' 分钟，排除重置时间变化与跨周期';
+  $('flag-count').textContent = number(result.flags.length);
+  $('plot-note').innerHTML =
+    points.length > 1
+      ? '<button id="axis" title="切换实际时间与采样顺序。相邻间隔超 ' +
+        minutes +
+        ' 分钟断线">' +
+        (bySample ? '等距采样' : '实际时间') +
+        ' ⇄</button>'
+      : '仅有一条读数';
+  if ($('axis'))
+    $('axis').onclick = () => {
+      bySample = !bySample;
+      render();
+    };
+  draw();
+  renderFlags();
+  renderChecks();
+  renderTable();
+}
+function describe(f) {
+  const { a, b, kind, manual } = f;
+  if (kind === 'balance')
+    return number(a.balance) + ' → ' + number(b.balance) + ' 点，额度仍有 ' + pct(b.remaining);
+  if (kind === 'spent')
+    return a.resetCount + ' → ' + b.resetCount + ' 次，剩余 ' + pct(b.remaining);
+  if (kind === 'flip' || kind === 'back') return fmt(a.resetAt) + ' → ' + fmt(b.resetAt);
+  if (kind === 'compare') return '页面 ' + pct(manual.remaining) + ' · 记录 ' + pct(b.remaining);
+  if (kind === 'drop')
+    return elapsed(a, b) + '内下降 ' + number(E.round(a.remaining - b.remaining)) + ' 个百分点';
+  return pct(a.remaining) + ' → ' + pct(b.remaining);
+}
+function renderFlags() {
+  const flags = result.flags;
+  const items = flags.slice(flagPage * 25, flagPage * 25 + 25);
+  const multi = fmt(points[0].timestamp, 0, 10) !== fmt(points.at(-1).timestamp, 0, 10);
+  $('flags').innerHTML =
+    items
+      .map(
+        (f, i) =>
+          '<button class="flag" data-flag="' +
+          (i + flagPage * 25) +
+          '">' +
+          glyph(...tone(f.kind)) +
+          '<span class="text"><span class="spread"><strong>' +
+          E.titles[f.kind] +
+          '</strong><time>' +
+          (multi ? fmt(f.b.timestamp) : hm(f.b.timestamp)) +
+          '</time></span><span class="desc">' +
+          describe(f) +
+          '</span></span>' +
+          icon('right', 15) +
+          '</button>',
+      )
+      .join('') ||
+    '<div class="empty">' +
+      icon('check', 28) +
+      '<strong>' +
+      (points.length === 1 ? '需要更多读数' : '没有命中核查规则') +
+      '</strong>' +
+      (points.length === 1
+        ? '再导入另一时间点的快照，才能比较变化。'
+        : '当前采样无法覆盖所有使用和计费记录。') +
+      '</div>';
+  if (flags.length > 25) {
+    $('flags').insertAdjacentHTML(
+      'beforeend',
+      '<div class="spread"><button id="fp">上一组</button>' +
+        (flagPage + 1) +
+        ' / ' +
+        Math.ceil(flags.length / 25) +
+        '<button id="fn">下一组</button></div>',
+    );
+    $('fp').disabled = !flagPage;
+    $('fn').disabled = (flagPage + 1) * 25 >= flags.length;
+    $('fp').onclick = () => {
+      flagPage--;
+      renderFlags();
+    };
+    $('fn').onclick = () => {
+      flagPage++;
+      renderFlags();
+    };
+  }
+  $('flags').scrollTop = 0;
+  document.querySelectorAll('[data-flag]').forEach((btn) => {
+    const f = flags[+btn.dataset.flag];
+    btn.onclick = () => detail(f.i, f);
+    btn.onmouseenter = () => mark(f.i);
+    btn.onmouseleave = unmark;
+    btn.onfocus = () => mark(f.i);
+    btn.onblur = unmark;
+  });
+}
+function chooseRange() {
+  const all = pack.data.filter((p) => p.windowMinutes === meter);
+  modal(
+    '限定分析时段',
+    '<p>当前窗口有 ' +
+      all.length +
+      ' 条读数，时间为 ' +
+      zone() +
+      '。事件、列表和报告只包含所选时段。切换额度窗口将恢复全部时段。</p>' +
+      '<form id="rangeForm"><label>起点<input id="minDate" type="datetime-local" step="0.001" value="' +
+      stamp(points[0].timestamp).slice(0, 23) +
+      '" required></label>' +
+      '<label>终点<input id="maxDate" type="datetime-local" step="0.001" value="' +
+      stamp(points.at(-1).timestamp).slice(0, 23) +
+      '" required></label>' +
+      '<p class="error" id="rangeError"></p><div class="actions"><button type="button" class="btn" id="allDates">全部时段</button><button class="btn primary">应用时段</button></div></form>',
+  );
+  $('allDates').onclick = () => {
+    range = null;
+    close();
+    render();
+  };
+  $('rangeForm').onsubmit = (e) => {
+    e.preventDefault();
+    const tz = offset ? '+08:00' : 'Z';
+    const lo = E.time($('minDate').value + tz),
+      hi = E.time($('maxDate').value + tz);
+    if (!lo || !hi || lo > hi || !all.some((p) => p.timestamp >= lo && p.timestamp <= hi)) {
+      $('rangeError').textContent = '这段时间没有读数，请检查起止时间。';
+      return;
+    }
+    range = [lo, hi];
+    close();
+    render();
+  };
+}
+/** The visible rows link back to the original indices used by the chart. */
+function renderTable() {
+  const f = $('filter').value;
+  const ids = points
+    .map((p, i) => i)
+    .filter((i) => {
+      const a = points[i - 1],
+        p = points[i];
+      if (f === 'alert') return result.byIndex.has(i);
+      if (f === 'credit')
+        return a && a.balance != null && p.balance != null && a.balance !== p.balance;
+      if (f === 'reset')
+        return a && a.resetAt != null && p.resetAt != null && a.resetAt !== p.resetAt;
+      return true;
+    });
+  if (reverse) ids.reverse();
+  $('sort').textContent = '采样时间 ' + (reverse ? '↓' : '↑');
+  const total = ids.length,
+    pages = Math.max(1, Math.ceil(total / pageSize));
+  page = Math.max(0, Math.min(page, pages - 1));
+  const start = page * pageSize;
+  $('records').innerHTML =
+    ids
+      .slice(start, start + pageSize)
+      .map((i) => {
+        const p = points[i],
+          a = points[i - 1],
+          flags = result.byIndex.get(i) || [];
+        const crossing =
+          a &&
+          (a.resetAt !== p.resetAt ||
+            (a.resetAt && a.timestamp < a.resetAt && p.timestamp >= a.resetAt));
+        const d = a ? E.round(p.remaining - a.remaining) : 0;
+        const delta =
+          !a || a.ambiguous || p.ambiguous || a.timestamp === p.timestamp
+            ? '—'
+            : crossing
+              ? '窗口变化'
+              : p.timestamp - a.timestamp > minutes * 60000
+                ? '采样间隔长'
+                : d === 0
+                  ? '持平'
+                  : '<span class="' +
+                    (d < 0 ? 'minus' : 'positive') +
+                    '">' +
+                    (d > 0 ? '+' : '') +
+                    number(d) +
+                    ' 个百分点</span>';
+        const tag = flags.length
+          ? '<span class="tag ' +
+            tone(flags[0].kind)[0] +
+            '">' +
+            E.titles[flags[0].kind] +
+            (flags.length > 1 ? ' +' + (flags.length - 1) : '') +
+            '</span>'
+          : '<span class="faint">—</span>';
+        return (
+          '<tr data-idx="' +
+          i +
+          '"><td><button title="查看这条读数">' +
+          fmt(p.timestamp, 5, 19) +
+          '</button></td><td><div class="measure"><span class="track"><b style="width:' +
+          p.remaining +
+          '%"></b></span>' +
+          pct(p.remaining) +
+          '</div></td><td class="muted">' +
+          delta +
+          '</td><td>' +
+          fmt(p.resetAt) +
+          '</td><td>' +
+          number(p.balance) +
+          '</td><td>' +
+          tag +
+          '</td><td>' +
+          icon('right', 15) +
+          '</td></tr>'
+        );
+      })
+      .join('') || '<tr><td colspan="7" class="empty">此筛选条件下没有读数</td></tr>';
+  $('row-count').textContent = number(total);
+  $('position').textContent = total
+    ? '显示 ' +
+      (start + 1) +
+      '–' +
+      Math.min(start + pageSize, total) +
+      ' 条，共 ' +
+      number(total) +
+      ' 条'
+    : '共 0 条';
+  $('pages').textContent = page + 1 + ' / ' + pages;
+  $('prev').disabled = page === 0;
+  $('next').disabled = page + 1 === pages;
+  document
+    .querySelectorAll('tr[data-idx]')
+    .forEach((r) => (r.onclick = () => detail(+r.dataset.idx)));
+}
+$('sort').onclick = () => {
+  reverse = !reverse;
+  page = 0;
+  renderTable();
+};
+$('filter').onchange = () => {
+  page = 0;
+  renderTable();
+};
+$('prev').onclick = () => {
+  page--;
+  renderTable();
+};
+$('next').onclick = () => {
+  page++;
+  renderTable();
+};
+function detail(i, choice) {
+  const f = choice ?? result.byIndex.get(i)?.[0],
+    p = points[i],
+    a = f?.a ?? points[i - 1];
+  const row = (name, l, r, head = '') =>
+    '<div class="detail ' +
+    head +
+    '"><span>' +
+    name +
+    '</span><span>' +
+    l +
+    '</span><span>' +
+    r +
+    '</span></div>';
+  const note = f
+    ? '<div class="callout"><strong>' + describe(f) + '</strong><br>' + E.advice[f.kind] + '</div>'
+    : '';
+  const manualView = f?.manual;
+  const left = manualView ?? a;
+  const fields =
+    row(
+      '字段',
+      manualView ? '用量页' : f?.kind === 'drop' ? '区间起点' : '上一条',
+      '当前读数',
+      'head',
+    ) +
+    row('采样时间', fmt(left?.timestamp, 5, 19), fmt(p.timestamp, 5, 19)) +
+    row('剩余额度', pct(left?.remaining), pct(p.remaining)) +
+    row('预计重置', fmt(left?.resetAt, 5, 19), fmt(p.resetAt, 5, 19)) +
+    row('点数余额', number(left?.balance), number(p.balance)) +
+    row('可用重置次数', number(left?.resetCount), number(p.resetCount));
+  let extra = '';
+  if (f?.kind === 'flip') {
+    let j = i - 1;
+    while (j > 0 && points[j - 1].resetAt === points[i - 1].resetAt) j--;
+    const context = points.slice(Math.max(0, j - 1), Math.min(points.length, i + 2));
+    extra =
+      '<section><h3>相邻读数</h3>' +
+      context
+        .map((v) => row(fmt(v.timestamp, 5, 19), pct(v.remaining), '重置 ' + fmt(v.resetAt)))
+        .join('') +
+      '</section>';
+  }
+  modal(
+    f ? E.titles[f.kind] : '读数详情',
+    '<p>' +
+      E.windowName(meter) +
+      ' · ' +
+      fmt(p.timestamp, 0, 10) +
+      ' · ' +
+      zone() +
+      ' · ' +
+      { log: '会话日志', snapshot: '额度快照', csv: 'CSV 记录', manual: '手动录入' }[p.source] +
+      '</p>' +
+      note +
+      '<section>' +
+      fields +
+      '</section>' +
+      extra +
+      '<p>“—” 表示未记录。' +
+      (f?.kind === 'drop' && p.resetAt == null ? '缺少重置时间，无法排除跨周期。' : '') +
+      '预计重置时间由源数据提供。</p><div class="actions"><button class="btn" id="toCompare">核对用量页</button><button class="btn primary" id="toReport">预览报告</button></div>',
+  );
+  $('toReport').onclick = showReport;
+  $('toCompare').onclick = () => compare(p.timestamp);
+}
+function renderChecks() {
+  $('checks').innerHTML = result.comparisons
+    .map(
+      (v, i) =>
+        '<div>' +
+        fmt(v.pageReading.timestamp, 5, 19) +
+        ' · 页面 ' +
+        pct(v.pageReading.remaining) +
+        ' · ' +
+        (v.within
+          ? '最近读数 ' + pct(v.p.remaining) + '，相差 ' + v.diff + ' 个百分点'
+          : '附近没有无冲突的读数') +
+        '<button data-del="' +
+        i +
+        '">移除</button></div>',
+    )
+    .join('');
+  document.querySelectorAll('[data-del]').forEach(
+    (btn) =>
+      (btn.onclick = () => {
+        const m = result.comparisons[+btn.dataset.del].pageReading;
+        manual = manual.filter((x) => x !== m);
+        render();
+      }),
+  );
+}
+function compare(t) {
+  modal(
+    '核对用量页',
+    '<p>输入你在 Codex 用量页或截图中看到的<strong>' +
+      E.windowName(meter) +
+      '</strong>。工具只比对前后 2 分钟内最近的一条读数，相差至少 5 个百分点时标记。</p>' +
+      '<form id="manual"><label>页面采样时间（' +
+      zone() +
+      '）<input id="mt" type="datetime-local" step="0.001" required value="' +
+      stamp(t).slice(0, 23) +
+      '"></label>' +
+      '<label>页面剩余额度（%）<input id="mr" required type="number" step="any" min="0" max="100" placeholder="填写剩余百分比，如 48"></label><p>手填值单独列入当前报告，不改动原有曲线。' +
+      (['case', 'sample'].includes(mode) ? '当前处于演示模式。' : '') +
+      '</p><p class="error" id="me"></p><button class="btn primary full">添加对照读数</button></form>',
+  );
+  $('manual').onsubmit = (e) => {
+    e.preventDefault();
+    const ts = E.time($('mt').value + (offset ? '+08:00' : 'Z'));
+    if (range && ts && (ts < range[0] || ts > range[1])) {
+      $('me').textContent = '时间超出当前所选时段，请调整时段后重试。';
+      return;
+    }
+    if (!ts) {
+      $('me').textContent = '请输入有效的采样时间。';
+      return;
+    }
+    const r = E.round(+$('mr').value);
+    manual = manual.filter((p) => p.timestamp !== ts || p.windowMinutes !== meter);
+    manual.push({ timestamp: ts, remaining: r, windowMinutes: meter });
+    close();
+    render();
+    const v = result.comparisons.at(-1);
+    toast(v.within ? '已比对，相差 ' + v.diff + ' 个百分点' : '附近没有无冲突的读数，已单独记录');
+    $('checks').scrollIntoView({ block: 'nearest' });
+  };
+}
+$('compare').onclick = () => compare(points.at(-1).timestamp);
+$('rules').onclick = () => {
+  modal(
+    '核查规则',
+    '<form id="rule-form"><label>快速下降阈值（百分点）<input type="number" min="1" max="100" required id="threshold" value="' +
+      threshold +
+      '"></label><label>最长观察间隔（分钟）<input type="number" required min="1" max="180" id="minutes" value="' +
+      minutes +
+      '"></label>' +
+      '<p>连续不升的读数达到阈值时标记一次，重新开始累计。跨越已知重置点、重置时间改变或间隔过长时分段。相邻降幅指标只比较段内两条连续记录。</p>' +
+      '<p>相邻读数在观察间隔内，若点数减少且两端仍有额度、可用重置次数减少但额度未升，或同一重置时间下额度回升至少 5 个百分点，也会标记。</p>' +
+      '<p>单独检查同一时刻的冲突、重置时间提前、30 分钟内重置时间折返，以及手动输入的用量页差异。可疑读数可能来自共享使用或延迟同步。</p>' +
+      '<div class="actions"><button type="button" id="defaults" class="btn">恢复默认</button><button class="btn primary">应用规则</button></div></form>',
+  );
+  $('defaults').onclick = () => {
+    $('threshold').value = 15;
+    $('minutes').value = 15;
+  };
+  $('rule-form').onsubmit = (e) => {
+    e.preventDefault();
+    threshold = +$('threshold').value;
+    minutes = +$('minutes').value;
+    close();
+    render();
+  };
+};
+function download(data, type, file) {
+  const url = URL.createObjectURL(new Blob([data], { type: type + ';charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = file;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+/** Generate the preview and download from the same report string. */
+function showReport() {
+  const text = E.report({ points, result, threshold, minutes, mode, stats: pack.stats });
+  const name =
+    'QuotaReceipt-' + mode + '-' + meter + 'm-' + E.iso(points.at(-1).timestamp).slice(0, 10);
+  modal(
+    '导出核查报告',
+    '<p>' +
+      E.windowName(meter) +
+      ' · ' +
+      points.length +
+      ' 条读数 · ' +
+      result.flags.length +
+      ' 个事件。英文工单包含首尾、事件读数和手动对照。CSV 只含此窗口的原始数字与时间。列表筛选不影响导出。</p>' +
+      (['case', 'sample'].includes(mode)
+        ? '<div class="callout">这是演示数据，请勿作为自己的工单提交。</div>'
+        : '') +
+      '<textarea aria-label="英文报告预览" readonly id="preview"></textarea><p>时间均为 UTC。已排除账号、路径、对话和代码，仍含用量与余额。分享前请复核。</p><div class="actions"><button class="btn" id="copy">复制工单</button><button class="btn" id="csv">读数 CSV</button><button class="btn primary" id="md">' +
+      icon('download') +
+      '报告 .md</button></div>',
+  );
+  $('preview').value = text;
+  $('copy').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      $('copy').textContent = '已复制';
+    } catch {
+      $('preview').focus();
+      $('preview').select();
+      $('copy').textContent = document.execCommand('copy') ? '已复制' : '请手动复制';
+    }
+  };
+  $('csv').onclick = () => download(E.csv(points), 'text/csv', name + '.csv');
+  $('md').onclick = () => download(text, 'text/markdown', name + '.md');
+}
+$('export').onclick = showReport;
+$('source').onclick = () => {
+  modal(
+    '选择数据来源',
+    '<p>切换来源将替换当前数据和手填记录。用量文件只在此页面内处理。</p>' +
+      '<button class="choice" id="demo">' +
+      glyph('iris', 'trend') +
+      '<div><h3>合成示例</h3><p>49 个时间点，含周额度与 5 小时额度。</p></div>' +
+      icon('right') +
+      '</button>' +
+      '<button class="choice" id="caseload">' +
+      glyph('amber', 'reset') +
+      '<div><h3>公开案例 · GitHub #71487</h3><p>根据 openai/codex 问题单的 7 个读数重建，检查重置时间折返。</p></div>' +
+      icon('right') +
+      '</button>' +
+      '<button class="choice" id="own">' +
+      glyph('teal', 'upload') +
+      '<div><h3>导入自己的读数</h3><p>选择本地 JSONL 日志、额度快照或 CSV。</p></div>' +
+      icon('right') +
+      '</button>',
+  );
+  $('caseload').onclick = () => loadData(publicCase(), 'case');
+  $('demo').onclick = () => loadData(sample(), 'sample');
+  $('own').onclick = importDialog;
+};
+function importStats() {
+  const s = pack.stats;
+  modal(
+    '导入详情',
+    '<section>' +
+      [
+        ['文件行数（非空）', s.lines],
+        ['保留的额度快照', pack.data.length],
+        ['重复快照', s.duplicate],
+        ['忽略的无关事件或窗口', s.ignored],
+        ['缺少额度快照', s.missing],
+        ['无效行或窗口', s.invalid],
+        ['已忽略的无效可选字段', s.badOptional],
+        ['超过 4 MiB 的行', s.skipped],
+        ['未明确标识额度池的记录', s.legacy],
+      ]
+        .map(
+          (a) =>
+            '<div class="spread" style="padding:5px 0"><span>' +
+            a[0] +
+            '</span><b>' +
+            number(a[1]) +
+            '</b></div>',
+        )
+        .join('') +
+      '</section>' +
+      '<p>一行可含两种窗口。时间、窗口、剩余比例、重置时间、余额和次数完全相同的快照只保留一条。无法识别账号或额度池的旧格式需自行确认来源一致。</p>',
+  );
+}
+function guide() {
+  modal(
+    '使用指南',
+    '<section><h3>1　先看示例，再导入</h3><p>点击标题旁的数据来源，可切换到 GitHub #71487 的公开读数。导入自己的记录时，只选同一账号、工作区和套餐的文件，避免混淆额度池。没有日志时，点“导入日志”里的手动录入按钮，可照着截图填入两个时间点的读数。刷新页面后数据清空。</p></section>' +
+      '<section><h3>2　支持的输入</h3><p>UTF-8 JSONL，每行一个含时间戳的 Codex <code>event_msg → token_count → rate_limits</code>，或带 <code>timestamp</code> 的 <code>result.rateLimits</code> 快照。按窗口时长区分周额度（10080 分钟）和 5 小时（300 分钟）。没有快照的日志无法补算。</p></section>' +
+      '<section><h3>3　也可手工整理 CSV</h3><p>按此顺序填写，前 3 列必填，其余可留空。剩余比例用 0 到 100 的数字。时间使用带时区的 ISO 格式或 Unix 秒数。</p><code>' +
+      E.csvHead +
+      '</code><br><code>2026-12-28T08:30:00+08:00,10080,48,,960,1</code></section>' +
+      '<section><h3>4　看时间线，核对差异</h3><p>点事件或读数查看原始数值。点击图下的 ⇄ 可切换实际时间和等距采样。间隔超过观察时长时断线。限定时段后只分析和导出该区间，切换额度窗口会解除时段限制。用“核对用量页”输入截图上的剩余比例，手填记录只在报告中单列。点击调节图标可改变 15 分钟和 15 个百分点的默认规则。</p></section>' +
+      '<section><h3>5　分享前复核</h3><p>导出当前窗口的英文工单或 CSV。仅凭本机数据无法区分其他设备、ChatGPT 共享用量和延迟同步，无法证明计费错误。需要时请通过官方支持渠道核实。</p></section>' +
+      '<button class="btn primary" id="fromGuide">导入日志</button>',
+  );
+  $('fromGuide').onclick = importDialog;
+}
+$('guide').onclick = guide;
+
+// src/examples.js
+// No personal session data. Both datasets pass through the normal parser.
+// sample() simulates two quota windows. publicCase() recreates seven public
+// observations, including the four consecutive RPC readings in issue #71487.
+function sample() {
+  const b = E.collect();
+  const weekly = [
+    96, 95, 94, 94, 92, 91, 91, 90, 89, 87, 86, 85, 84, 64, 63, 61, 61, 60, 59, 58, 57, 56, 54, 53,
+    52, 52, 51, 50, 49, 49, 48, 48, 46, 45, 43, 42, 42, 42, 41, 40, 40, 39, 39, 38, 38, 37, 36, 35,
+    34,
+  ];
+  const base = Date.parse('2026-12-28T01:00:00Z');
+  weekly.forEach((r, i) => {
+    const z = base + 5 * 86400000 + (i >= 27 && i < 30 ? 3600000 : 0);
+    const five = i < 25 ? 95 - 2 * i : i === 25 ? 27 : Math.max(3, 27 - (i - 25));
+    E.ingest(b, {
+      timestamp: base + i * 300000,
+      type: 'event_msg',
+      payload: {
+        type: 'token_count',
+        rate_limits: {
+          limit_id: 'codex',
+          primary: {
+            window_minutes: 300,
+            used_percent: 100 - five,
+            resets_at: (base + 5 * 3600000) / 1000,
+          },
+          secondary: { window_minutes: 10080, used_percent: 100 - r, resets_at: z / 1000 },
+          credits: { balance: i >= 37 ? '840' : '960' },
+        },
+      },
+    });
+  });
+  return E.finish(b);
+}
+function publicCase() {
+  // Transcribed observations from github.com/openai/codex/issues/71487 (UTC).
+  const b = E.collect();
+  for (const [ts, u, z] of [
+    ['26T21:04:01', 6, 1798845443],
+    ['27T03:46:01', 50, 1798929234],
+    ['27T23:58:46', 52, 1798929234],
+    ['28T00:03:46', 0, 1799021026],
+    ['28T00:08:46', 52, 1798929234],
+    ['28T00:13:46', 0, 1799021514],
+    ['28T16:58:09', 1, 1799021514],
+  ]) {
+    E.ingest(b, {
+      timestamp: '2026-12-' + ts + 'Z',
+      result: {
+        rateLimits: {
+          limitId: 'codex',
+          primary: { windowDurationMins: 10080, usedPercent: u, resetsAt: z },
+        },
+      },
+    });
+  }
+  b.data[0].source = 'log';
+  return E.finish(b);
+}
+
+// src/chart.js
+// SVG timeline and keyboard navigation. Sample spacing is useful when
+// sparse logs contain a cluster of readings close together. A large gap
+// still breaks the line so the chart does not imply continuous sampling.
+let mark = () => {},
+  unmark = () => {};
+function draw() {
+  if (!points?.length) return;
+  const box = $('graph'),
+    w = box.clientWidth,
+    h = box.clientHeight,
+    L = 40,
+    R = w - 11,
+    B = h - 27,
+    T = 13;
+  const a = points[0].timestamp,
+    b = points.at(-1).timestamp;
+  const index = new Map(points.map((p, i) => [p, i]));
+  const x = (t) => (a === b ? (L + R) / 2 : L + ((R - L) * (t - a)) / (b - a));
+  const xpos = (p) =>
+    bySample && points.length > 1
+      ? L + ((R - L) * index.get(p)) / (points.length - 1)
+      : x(p.timestamp);
+  const y = (r) => B - ((B - T) * r) / 100;
+  const xy = (p) => xpos(p).toFixed(2) + ' ' + y(p.remaining).toFixed(2);
+  let svg =
+    '<svg viewBox="0 0 ' +
+    w +
+    ' ' +
+    h +
+    '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="shade" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#7665ff" stop-opacity=".22"/><stop offset="1" stop-color="#7665ff" stop-opacity=".018"/></linearGradient></defs>';
+  for (const r of [0, 25, 50, 75, 100])
+    svg +=
+      '<text x="0" y="' +
+      (y(r) + 4) +
+      '">' +
+      r +
+      '%</text><path d="M' +
+      L +
+      ' ' +
+      y(r) +
+      'H' +
+      R +
+      '" stroke="#e3e5ee" stroke-dasharray="3 4"/>';
+  const tickCount = w < 450 ? 3 : w < 575 ? 4 : 6;
+  const n = bySample
+    ? Math.min(points.length - 1, tickCount)
+    : a === b
+      ? 0
+      : b - a > 86400000
+        ? Math.max(1, Math.floor((w - 55) / 110))
+        : tickCount;
+  for (let i = 0; i <= n; i++) {
+    const t = Math.round(a + ((b - a) * i) / (n || 1));
+    const seq = Math.round((i * (points.length - 1)) / (n || 1));
+    const label = bySample
+      ? '#' + (seq + 1)
+      : b - a > 86400000
+        ? fmt(t, 5, 16)
+        : b - a < 300000
+          ? fmt(t, 11, 19)
+          : hm(t);
+    const xx = bySample ? xpos(points[seq]) : x(t);
+    svg +=
+      '<text x="' +
+      xx +
+      '" y="' +
+      (h - 4) +
+      '" text-anchor="' +
+      (n === 0 ? 'middle' : i === 0 ? 'start' : i === n ? 'end' : 'middle') +
+      '">' +
+      label +
+      '</text>';
+  }
+  let path = '',
+    shade = '',
+    dots = '',
+    start = 0;
+  function dot(p, r, color) {
+    return (
+      '<circle cx="' +
+      xpos(p) +
+      '" cy="' +
+      y(p.remaining) +
+      '" r="' +
+      r +
+      '" fill="' +
+      color +
+      '" stroke="#fff" stroke-width="2"/>'
+    );
+  }
+  const pixels = new Set();
+  function once(p, kind) {
+    const key = kind + Math.floor(xpos(p)) + ':' + Math.floor(y(p.remaining));
+    if (pixels.has(key)) return false;
+    pixels.add(key);
+    return true;
+  }
+  for (let i = 0; i < points.length; i++) {
+    const p = points[i],
+      end = points[i + 1];
+    const cmd = (i === start ? 'M' : 'L') + xy(p);
+    path += cmd;
+    shade += cmd;
+    if (
+      !end ||
+      p.ambiguous ||
+      end.ambiguous ||
+      end.timestamp - p.timestamp > minutes * 60000 ||
+      end.timestamp === p.timestamp
+    ) {
+      shade += 'V' + B + 'H' + xpos(points[start]) + 'Z';
+      if (i === start && once(p, 'd')) dots += dot(p, 3.5, '#6556f3');
+      start = i + 1;
+    }
+  }
+  svg +=
+    '<path fill="url(#shade)" d="' +
+    shade +
+    '"/><path fill="none" stroke="#5e50ea" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" d="' +
+    path +
+    '"/>' +
+    dots +
+    dot(points.at(-1), 4.6, '#5e50ea');
+  for (const i of result.byIndex.keys()) {
+    const p = points[i];
+    if (once(p, 'f'))
+      svg +=
+        '<circle cx="' +
+        xpos(p) +
+        '" cy="' +
+        y(p.remaining) +
+        '" r="9" fill="#ff8a43" opacity=".18"/>' +
+        dot(p, 5.3, '#f47739');
+  }
+  box.innerHTML = svg + '<g id="hover"></g></svg><div class="tooltip" id="tip" hidden></div>';
+  let active = points.length - 1;
+  mark = (i) => {
+    active = i;
+    const p = points[i],
+      cx = xpos(p),
+      cy = y(p.remaining),
+      tip = $('tip');
+    $('hover').innerHTML =
+      '<path d="M' +
+      cx +
+      ' ' +
+      T +
+      'V' +
+      B +
+      '" stroke="#6f65dc" stroke-dasharray="4 3"/>' +
+      dot(p, 5, '#5548e8');
+    tip.innerHTML =
+      '<small>' +
+      (bySample ? '#' + (i + 1) + ' · ' : '') +
+      fmt(p.timestamp, 5, 19) +
+      '</small>剩余 <b>' +
+      pct(p.remaining) +
+      '</b>' +
+      (result.byIndex.has(i) ? '<em>' + E.titles[result.byIndex.get(i)[0].kind] + '</em>' : '');
+    tip.hidden = false;
+    tip.style.left =
+      Math.max(0, cx + tip.offsetWidth + 15 > w ? cx - tip.offsetWidth - 12 : cx + 12) + 'px';
+    tip.style.top = Math.min(h - tip.offsetHeight, Math.max(0, cy - 45)) + 'px';
+  };
+  unmark = () => {
+    if ($('tip')) {
+      $('tip').hidden = true;
+      $('hover').innerHTML = '';
+    }
+  };
+  function nearest(e) {
+    const cx = e.clientX - box.getBoundingClientRect().left;
+    if (bySample)
+      return Math.min(
+        points.length - 1,
+        Math.max(0, Math.round(((cx - L) / (R - L)) * (points.length - 1))),
+      );
+    const t = a + ((b - a) * (cx - L)) / (R - L);
+    let l = 0,
+      r = points.length - 1;
+    while (l < r) {
+      const m = (l + r) >> 1;
+      if (points[m].timestamp < t) l = m + 1;
+      else r = m;
+    }
+    return l > 0 && Math.abs(points[l - 1].timestamp - t) < Math.abs(points[l].timestamp - t)
+      ? l - 1
+      : l;
+  }
+  box.onpointermove = (e) => mark(nearest(e));
+  box.onpointerleave = unmark;
+  box.onblur = unmark;
+  box.onclick = (e) => {
+    unmark();
+    detail(nearest(e));
+  };
+  box.onkeydown = (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      mark(Math.max(0, Math.min(points.length - 1, active + (e.key === 'ArrowLeft' ? -1 : 1))));
+    } else if (e.key === 'Enter') detail(active);
+    else if (e.key === 'Escape') unmark();
+  };
+}
+new ResizeObserver(draw).observe($('graph'));
+
+// src/import.js
+// Decode one chunk at a time. A single JSON record may cross chunk and UTF-8
+// boundaries. Discard oversized records until the next newline, then resume.
+async function stream(b, file, signal, update) {
+  const reader = file.stream().getReader(),
+    decoder = new TextDecoder();
+  const csv = /\.csv$/i.test(file.name);
+  let buf = '',
+    skip = false,
+    read = 0,
+    last = performance.now();
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (signal.aborted) throw Error('cancel');
+      const lines = decoder.decode(value, { stream: !done }).split('\n');
+      if (!done) read += value.length;
+      for (let i = 0; i < lines.length; i++) {
+        if (!skip) {
+          buf += lines[i];
+          if (buf.length > 4194304) {
+            b.stats.skipped++;
+            buf = '';
+            skip = true;
+          }
+        }
+        if (done || i < lines.length - 1) {
+          if (!skip) E.line(b, buf, csv);
+          buf = '';
+          skip = false;
+        }
+      }
+      if (done) break;
+      if (performance.now() - last > 65) {
+        update(read);
+        await new Promise((r) => setTimeout(r, 0));
+        last = performance.now();
+      }
+    }
+  } finally {
+    reader.cancel().catch(() => {});
+  }
+}
+function importDialog() {
+  modal(
+    '导入额度读数',
+    '<p>选择同一账号、套餐和工作区的文件。成功导入后会替换当前视图，原文件不会更改。</p>' +
+      '<input hidden id="files" type="file" accept=".jsonl,.ndjson,.csv" multiple><button class="dropzone" id="drop">' +
+      icon('upload', 29) +
+      '选择文件或拖放到这里<small>JSONL / NDJSON / CSV · 支持多选</small></button>' +
+      '<div id="status" role="status" hidden></div><section><h3>在哪里找到日志？</h3><p>macOS 在文件选择器中按 ⌘ ⇧ G，输入 <code>~/.codex/sessions/</code>。Windows 可在资源管理器输入 <code>%USERPROFILE%\\.codex\\sessions</code>。按日期进入目录，选择相关的 <code>rollout-*.jsonl</code>。</p></section>' +
+      '<button class="btn full colored" id="pair">没有日志？手动录入两次读数</button>' +
+      '<div class="mutebox">只解析所选文件。无需登录，不连接服务器。不要选择 auth.json、密钥或整个主目录。</div>' +
+      '<div class="spread"><button class="quiet colored" id="tpl">' +
+      icon('file') +
+      '下载 CSV 示例</button><button class="quiet" id="fmt">查看格式 ' +
+      icon('right', 13) +
+      '</button></div>',
+  );
+  const drop = $('drop'),
+    input = $('files'),
+    status = $('status');
+  $('pair').onclick = () => pairDialog();
+  $('tpl').onclick = () =>
+    download(
+      E.csv(
+        sample()
+          .data.filter((p) => p.windowMinutes === 10080)
+          .slice(0, 15),
+      ),
+      'text/csv',
+      'QuotaReceipt-example.csv',
+    );
+  $('fmt').onclick = guide;
+  drop.onclick = () => input.click();
+  input.onchange = () => read([...input.files]);
+  drop.ondragover = (e) => {
+    e.preventDefault();
+    drop.classList.add('over');
+  };
+  drop.ondragleave = () => drop.classList.remove('over');
+  drop.ondrop = (e) => {
+    e.preventDefault();
+    drop.classList.remove('over');
+    read([...e.dataTransfer.files]);
+  };
+  let busy = false;
+  async function read(files) {
+    if (busy || !files.length) return;
+    const control = new AbortController(),
+      cancel = () => control.abort();
+    $('modal').addEventListener('close', cancel, { once: true });
+    const b = E.collect();
+    let done = 0;
+    busy = true;
+    drop.disabled = true;
+    $('fmt').disabled = true;
+    $('pair').disabled = true;
+    status.className = 'mutebox';
+    status.hidden = false;
+    try {
+      if (files.some((f) => !/(\.jsonl|\.ndjson|\.csv)$/i.test(f.name)))
+        throw Error('请选择 JSONL、NDJSON 或 CSV 文件。');
+      const total = files.reduce((v, f) => v + f.size, 0);
+      const update = (r) =>
+        (status.textContent =
+          '正在本机读取 ' +
+          files.length +
+          ' 个文件 · ' +
+          Math.floor((100 * (done + r)) / Math.max(total, 1)) +
+          '% · 关闭窗口可取消');
+      for (const f of files) {
+        update(0);
+        await stream(b, f, control.signal, update);
+        done += f.size;
+      }
+      if (control.signal.aborted) return;
+      const next = E.finish(b);
+      if (!next.data.length)
+        throw Error(
+          '没有有效读数。请检查时间戳、窗口长度和 rate_limits 字段。无效行或窗口 ' +
+            b.stats.invalid +
+            '，缺少快照 ' +
+            b.stats.missing +
+            '，忽略 ' +
+            b.stats.ignored +
+            '，超长行 ' +
+            b.stats.skipped +
+            '。原视图已保留。',
+        );
+      loadData(next, 'import');
+      toast('已读取 ' + number(next.data.length) + ' 条额度快照');
+    } catch (e) {
+      if (!control.signal.aborted) {
+        status.className = 'error';
+        status.textContent = /^[一-龥]/.test(e.message)
+          ? e.message
+          : '未能读取文件。请确认文件可用、采用 UTF-8 编码，并重试。';
+      }
+    } finally {
+      $('modal').removeEventListener('close', cancel);
+      busy = false;
+      drop.disabled = false;
+      input.value = '';
+      if ($('fmt')) $('fmt').disabled = false;
+      if ($('pair')) $('pair').disabled = false;
+    }
+  }
+}
+$('import').onclick = importDialog;
+
+// Two screenshots can be transcribed by hand without uploading their pixels.
+function pairDialog(edit = false) {
+  const start = Date.now(),
+    tz = offset ? '+08:00' : 'Z';
+  function block(i) {
+    const p = edit ? pack.data[i] : null;
+    const field = (key, title, type, attr, value) =>
+      '<label>' +
+      title +
+      '<input id="pair-' +
+      key +
+      i +
+      '" type="' +
+      type +
+      '" ' +
+      attr +
+      ' value="' +
+      (value ?? '') +
+      '"></label>';
+    return (
+      '<section class="pair"><h3>' +
+      (i ? '第二次' : '第一次') +
+      '读数</h3>' +
+      field(
+        'time',
+        '记录时间（' + zone() + '）',
+        'datetime-local',
+        'required step="0.001"',
+        stamp(p?.timestamp ?? start - (i ? 0 : 300000)).slice(0, edit ? 23 : 16),
+      ) +
+      '<div class="trio">' +
+      field('r', '剩余 %', 'number', 'min="0" max="100" required step="any"', p?.remaining) +
+      field(
+        'c',
+        '点数余额',
+        'number',
+        'min="0" max="1000000000000" step="any" placeholder="选填"',
+        p?.balance,
+      ) +
+      field(
+        'k',
+        '重置次数',
+        'number',
+        'min="0" max="999999" step="1" placeholder="选填"',
+        p?.resetCount,
+      ) +
+      '</div>' +
+      field(
+        'z',
+        '下次重置时间（选填）',
+        'datetime-local',
+        'step="0.001"',
+        stamp(p?.resetAt).slice(0, 23),
+      ) +
+      '</section>'
+    );
+  }
+  modal(
+    '手动录入两次读数',
+    '<p>照着同一账号、同一额度窗口的两张截图填写。以页面的剩余比例为准。提交后将替换当前数据和对照记录。</p>' +
+      '<form id="pairForm"><label>额度窗口<select id="pairMeter"><option value="10080">周额度</option><option value="300">5 小时额度</option></select></label>' +
+      block(0) +
+      block(1) +
+      '<p class="error" id="pairError"></p><div class="actions"><button type="button" class="btn" id="goFiles">选择文件</button><button class="btn primary">生成复盘</button></div></form>',
+  );
+  $('pairMeter').value = String(meter);
+  $('goFiles').onclick = importDialog;
+  $('pairForm').onsubmit = (e) => {
+    e.preventDefault();
+    const b = E.collect(),
+      val = (key, i) => $('pair-' + key + i).value;
+    for (const i of [0, 1]) {
+      E.line(
+        b,
+        [
+          val('time', i) + tz,
+          $('pairMeter').value,
+          val('r', i),
+          val('z', i) ? val('z', i) + tz : '',
+          val('c', i),
+          val('k', i),
+        ].join(','),
+        true,
+      );
+    }
+    if (b.data.length !== 2 || b.stats.badOptional || b.data[0].timestamp >= b.data[1].timestamp) {
+      $('pairError').textContent = '请检查输入。第二次采样应晚于第一次，年份范围为 2020–2099。';
+      return;
+    }
+    b.data.forEach((p) => (p.source = 'manual'));
+    loadData(E.finish(b), 'manual');
+  };
+}
+
+// src/main.js
+// Start with a synthetic timeline. Read local files only after a user selects them.
+loadData(sample(), 'sample');
+
+    </script>
+  </body>
+</html>

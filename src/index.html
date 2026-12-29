@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>QuotaReceipt · Codex 额度复盘</title>
+    <style>
+      {{styles.css}}
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <div class="brand">
+          <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <rect x="1" y="1" width="34" height="34" rx="10" fill="#5548e8" />
+            <path
+              d="M21.6 26.9A10 10 0 1 1 27 20"
+              stroke="#fff"
+              stroke-width="3.4"
+              stroke-linecap="round"
+            />
+            <path d="m20 20 8 8" stroke="#fff" stroke-width="3.4" stroke-linecap="round" />
+            <circle cx="17.3" cy="17.3" r="3.3" fill="#bbb7ff" /></svg
+          >QuotaReceipt
+        </div>
+        <div class="tools">
+          <span class="safe"><i data-icon="shield"></i>仅在本机处理</span><span class="sep"></span
+          ><button class="quiet" id="guide"><i data-icon="book"></i>使用指南</button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="heading">
+        <div>
+          <div class="line">
+            <h1>Codex 额度复盘</h1>
+            <button id="source" class="badge"></button>
+          </div>
+          <div id="period" class="meta"></div>
+        </div>
+        <div class="actions">
+          <button class="btn" id="export"><i data-icon="download"></i>导出报告</button>
+          <button class="btn primary" id="import"><i data-icon="upload"></i>导入日志</button>
+        </div>
+      </section>
+      <div id="notice" hidden></div>
+      <section class="grid">
+        <article class="panel plot">
+          <div class="spread">
+            <h2>剩余额度走势</h2>
+            <div class="switch" id="switch">
+              <button data-meter="10080">周额度</button><button data-meter="300">5 小时</button>
+            </div>
+          </div>
+          <div id="stats"></div>
+          <div
+            id="graph"
+            tabindex="0"
+            role="group"
+            aria-label="剩余额度时间线，用左右键查看，回车打开详情"
+          ></div>
+          <div class="legend">
+            <span><b class="swatch"></b>剩余额度</span><span><b class="ring"></b>待核查读数</span
+            ><span id="plot-note"></span>
+          </div>
+        </article>
+        <article class="panel incidents">
+          <div class="spread">
+            <h2>待核查事件 <span id="flag-count" class="count"></span></h2>
+            <button id="rules" class="plain" title="调整核查规则" aria-label="调整核查规则">
+              <i data-icon="tune"></i>
+            </button>
+          </div>
+          <div id="flags"></div>
+          <div class="fine"><i data-icon="info"></i>标记仅供复核，无法据此判定扣费错误。</div>
+        </article>
+      </section>
+      <section class="panel table">
+        <div class="spread table-head">
+          <div class="line">
+            <h2>读数明细</h2>
+            <span id="row-count" class="count"></span>
+          </div>
+          <div class="tools">
+            <button class="quiet colored" id="compare">
+              <i data-icon="compare"></i>核对用量页
+            </button>
+            <span class="sep"></span
+            ><select id="filter" aria-label="筛选读数">
+              <option value="all">全部读数</option>
+              <option value="alert">仅待核查</option>
+              <option value="credit">点数变动</option>
+              <option value="reset">重置时间变动</option>
+            </select>
+          </div>
+        </div>
+        <div id="checks"></div>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th><button id="sort">采样时间 ↓</button></th>
+                <th>剩余额度</th>
+                <th>相邻变化</th>
+                <th>预计重置时间</th>
+                <th>点数余额</th>
+                <th>核查标记</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="records"></tbody>
+          </table>
+        </div>
+        <div class="spread paging">
+          <div id="position"></div>
+          <div class="tools">
+            <button class="plain" aria-label="上一页" id="prev"><i data-icon="left"></i></button
+            ><span id="pages"></span
+            ><button class="plain" aria-label="下一页" id="next"><i data-icon="right"></i></button>
+          </div>
+        </div>
+      </section>
+      <footer class="spread">
+        <span>QuotaReceipt &nbsp;·&nbsp; 1.0.0</span
+        ><span>独立工具 &nbsp;·&nbsp; 数据仅保留至刷新或关闭页面</span>
+      </footer>
+    </main>
+    <dialog id="modal" aria-labelledby="dialog-title">
+      <div class="spread modal-head">
+        <h2 id="dialog-title"></h2>
+        <button class="plain" id="close" aria-label="关闭"><i data-icon="x"></i></button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+    <script>
+      {{scripts}}
+    </script>
+  </body>
+</html>

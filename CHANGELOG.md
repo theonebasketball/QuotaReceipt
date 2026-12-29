@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+
+- [在线体验](https://theonebasketball.github.io/QuotaReceipt/#zh) · [Open in English](https://theonebasketball.github.io/QuotaReceipt/#en)
+- 在浏览器里直接使用，或下载同一份离线 HTML。切换中文和英文时保留读数、筛选和对照记录。报告可单独选择语言。
+- Added a GitHub Pages build identical to the standalone app. Switch languages in place and choose a separate language for the support report. CSV columns remain stable.
+
 ## 1.0.0
 
 The first standalone release includes a Simplified Chinese interface and English Markdown reports.

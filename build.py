@@ -5,10 +5,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 SOURCE = ROOT / "src"
-OUTPUT = ROOT / "QuotaReceipt.html"
+OUTPUTS = (ROOT / "QuotaReceipt.html", ROOT / "docs" / "index.html")
 # Classic scripts share a scope so the downloaded file works without a server.
 # The controller declares the state before any event handlers are installed.
-SCRIPTS = ("engine.js", "app.js", "examples.js", "chart.js", "import.js", "main.js")
+SCRIPTS = ("engine.js", "i18n.js", "app.js", "examples.js", "chart.js", "import.js", "main.js")
 
 
 def build() -> bytes:
@@ -36,13 +36,16 @@ def main() -> None:
     parser.add_argument("--check", action="store_true", help="Fail if the saved HTML is stale.")
     args = parser.parse_args()
     bundle = build()
-    if args.check:
-        if not OUTPUT.exists() or OUTPUT.read_bytes() != bundle:
-            raise SystemExit("QuotaReceipt.html is stale. Run python3 build.py.")
-        print("QuotaReceipt.html matches src/.")
-    else:
-        OUTPUT.write_bytes(bundle)
-        print(f"Built {OUTPUT.name} ({len(bundle):,} bytes)")
+    for output in OUTPUTS:
+        name = output.relative_to(ROOT)
+        if args.check:
+            if not output.is_file() or output.read_bytes() != bundle:
+                raise SystemExit(f"{name} is stale. Run python3 build.py.")
+            print(f"{name} matches src/.")
+        else:
+            output.parent.mkdir(exist_ok=True)
+            output.write_bytes(bundle)
+            print(f"Built {name} ({len(bundle):,} bytes)")
 
 
 if __name__ == "__main__":

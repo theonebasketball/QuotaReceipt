@@ -7,7 +7,11 @@
       content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>QuotaReceipt · Codex 额度复盘</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 36 36%27%3E%3Crect width=%2736%27 height=%2736%27 rx=%2710%27 fill=%27%235548e8%27/%3E%3Cpath d=%27M21.6 26.9A10 10 0 1 1 27 20M20 20L28 28%27 fill=%27none%27 stroke=%27white%27 stroke-width=%273.4%27 stroke-linecap=%27round%27/%3E%3C/svg%3E"
+    />
+    <title data-i18n="pageTitle">QuotaReceipt · Codex usage review</title>
     <style>
       {{styles.css}}
     </style>
@@ -29,8 +33,15 @@
           >QuotaReceipt
         </div>
         <div class="tools">
-          <span class="safe"><i data-icon="shield"></i>仅在本机处理</span><span class="sep"></span
-          ><button class="quiet" id="guide"><i data-icon="book"></i>使用指南</button>
+          <span class="safe"><i data-icon="shield"></i><span data-i18n="private"></span></span
+          ><span class="sep"></span
+          ><button class="quiet" id="guide">
+            <i data-icon="book"></i><span data-i18n="guide"></span>
+          </button>
+          <div class="switch locale" role="group" data-aria="language">
+            <button type="button" lang="zh-CN" data-lang="zh">中文</button>
+            <button type="button" lang="en" data-lang="en">English</button>
+          </div>
         </div>
       </div>
     </header>
@@ -38,64 +49,65 @@
       <section class="heading">
         <div>
           <div class="line">
-            <h1>Codex 额度复盘</h1>
+            <h1 data-i18n="heading"></h1>
             <button id="source" class="badge"></button>
           </div>
           <div id="period" class="meta"></div>
         </div>
         <div class="actions">
-          <button class="btn" id="export"><i data-icon="download"></i>导出报告</button>
-          <button class="btn primary" id="import"><i data-icon="upload"></i>导入日志</button>
+          <button class="btn" id="export">
+            <i data-icon="download"></i><span data-i18n="export"></span>
+          </button>
+          <button class="btn primary" id="import">
+            <i data-icon="upload"></i><span data-i18n="import"></span>
+          </button>
         </div>
       </section>
       <div id="notice" hidden></div>
       <section class="grid">
         <article class="panel plot">
           <div class="spread">
-            <h2>剩余额度走势</h2>
+            <h2 data-i18n="chart"></h2>
             <div class="switch" id="switch">
-              <button data-meter="10080">周额度</button><button data-meter="300">5 小时</button>
+              <button data-meter="10080" data-i18n="weekly"></button
+              ><button data-meter="300" data-i18n="short"></button>
             </div>
           </div>
           <div id="stats"></div>
-          <div
-            id="graph"
-            tabindex="0"
-            role="group"
-            aria-label="剩余额度时间线，用左右键查看，回车打开详情"
-          ></div>
+          <div id="graph" tabindex="0" role="group" data-aria="timeline"></div>
           <div class="legend">
-            <span><b class="swatch"></b>剩余额度</span><span><b class="ring"></b>待核查读数</span
+            <span><b class="swatch"></b><span data-i18n="remaining"></span></span
+            ><span><b class="ring"></b><span data-i18n="flagged"></span></span
             ><span id="plot-note"></span>
           </div>
         </article>
         <article class="panel incidents">
           <div class="spread">
-            <h2>待核查事件 <span id="flag-count" class="count"></span></h2>
-            <button id="rules" class="plain" title="调整核查规则" aria-label="调整核查规则">
+            <h2><span data-i18n="incidents"></span> <span id="flag-count" class="count"></span></h2>
+            <button id="rules" class="plain" data-title="rulesButton" data-aria="rulesButton">
               <i data-icon="tune"></i>
             </button>
           </div>
           <div id="flags"></div>
-          <div class="fine"><i data-icon="info"></i>标记仅供复核，无法据此判定扣费错误。</div>
+          <div class="fine"><i data-icon="info"></i><span data-i18n="disclaimer"></span></div>
         </article>
       </section>
       <section class="panel table">
         <div class="spread table-head">
           <div class="line">
-            <h2>读数明细</h2>
+            <h2 data-i18n="readings"></h2>
             <span id="row-count" class="count"></span>
           </div>
           <div class="tools">
             <button class="quiet colored" id="compare">
-              <i data-icon="compare"></i>核对用量页
+              <i data-icon="compare"></i><span data-i18n="compare"></span>
             </button>
             <span class="sep"></span
-            ><select id="filter" aria-label="筛选读数">
-              <option value="all">全部读数</option>
-              <option value="alert">仅待核查</option>
-              <option value="credit">点数变动</option>
-              <option value="reset">重置时间变动</option>
+            ><select id="filter" data-aria="filter">
+              <option value="all" data-i18n="all"></option>
+              <option value="alert" data-i18n="alerts"></option>
+              <option value="credit" data-i18n="credit"></option>
+              <option value="reset" data-i18n="reset"></option>
             </select>
           </div>
         </div>
@@ -104,12 +116,12 @@
           <table>
             <thead>
               <tr>
-                <th><button id="sort">采样时间 ↓</button></th>
-                <th>剩余额度</th>
-                <th>相邻变化</th>
-                <th>预计重置时间</th>
-                <th>点数余额</th>
-                <th>核查标记</th>
+                <th><button id="sort"></button></th>
+                <th data-i18n="remaining"></th>
+                <th data-i18n="change"></th>
+                <th data-i18n="nextReset"></th>
+                <th data-i18n="balance"></th>
+                <th data-i18n="flag"></th>
                 <th></th>
               </tr>
             </thead>
@@ -119,21 +131,20 @@
         <div class="spread paging">
           <div id="position"></div>
           <div class="tools">
-            <button class="plain" aria-label="上一页" id="prev"><i data-icon="left"></i></button
+            <button class="plain" data-aria="previous" id="prev"><i data-icon="left"></i></button
             ><span id="pages"></span
-            ><button class="plain" aria-label="下一页" id="next"><i data-icon="right"></i></button>
+            ><button class="plain" data-aria="next" id="next"><i data-icon="right"></i></button>
           </div>
         </div>
       </section>
       <footer class="spread">
-        <span>QuotaReceipt &nbsp;·&nbsp; 1.0.0</span
-        ><span>独立工具 &nbsp;·&nbsp; 数据仅保留至刷新或关闭页面</span>
+        <span>QuotaReceipt &nbsp;·&nbsp; 1.1.0</span><span data-i18n="footer"></span>
       </footer>
     </main>
     <dialog id="modal" aria-labelledby="dialog-title">
       <div class="spread modal-head">
         <h2 id="dialog-title"></h2>
-        <button class="plain" id="close" aria-label="关闭"><i data-icon="x"></i></button>
+        <button class="plain" id="close" data-aria="close"><i data-icon="x"></i></button>
       </div>
       <div id="content"></div>
     </dialog>

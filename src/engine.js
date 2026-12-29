@@ -14,6 +14,14 @@ const Engine = (() => {
    * @property {'log'|'snapshot'|'csv'|'manual'} source
    * @property {boolean} [ambiguous] Same time and window, conflicting readings.
    */
+  // A stable code lets the UI translate a known validation failure without
+  // displaying arbitrary parser errors or file contents.
+  class InputError extends Error {
+    constructor(code, message) {
+      super(message);
+      this.code = code;
+    }
+  }
   const MINUTE_MS = 60000;
   const RAPID_RESET_MS = 30 * MINUTE_MS;
   const PAGE_TOLERANCE_MS = 2 * MINUTE_MS;
@@ -80,7 +88,7 @@ const Engine = (() => {
       if (orig != null && orig !== '' && parsed == null) b.stats.badOptional++;
     }
     if (b.data.length >= MAX_READINGS)
-      throw Error('一次最多读取 20 万条额度快照，请按日期分批导入。');
+      throw new InputError('limitError', '一次最多读取 20 万条额度快照，请按日期分批导入。');
     b.data.push({
       timestamp: t,
       windowMinutes: m,
@@ -190,9 +198,16 @@ const Engine = (() => {
    * two values at one timestamp are kept and excluded from trend comparisons.
    */
   function finish(b) {
-    if (b.accounts.size > 1) throw Error('检测到多个账号。请分别导入同一账号、同一工作区的记录。');
+    if (b.accounts.size > 1)
+      throw new InputError(
+        'accountsError',
+        '检测到多个账号。请分别导入同一账号、同一工作区的记录。',
+      );
     if (b.plans.size > 1)
-      throw Error('检测到不同套餐。请按套餐分批导入，以免把换档误判为额度变化。');
+      throw new InputError(
+        'plansError',
+        '检测到不同套餐。请按套餐分批导入，以免把换档误判为额度变化。',
+      );
     const data = [],
       seen = new Set();
     for (const p of b.data.sort((a, b) => a.timestamp - b.timestamp)) {
@@ -381,10 +396,16 @@ const Engine = (() => {
   /** Emit observations with supporting readings in UTC. The export does not
    * interpolate any original JSON, filename, account identifier, or prompt.
    */
-  function report({ points, result, threshold, minutes, mode, stats }) {
+  function report({ points, result, threshold, minutes, mode, stats, lang = 'en' }) {
     if (!points.length) return '';
-    const label =
-      mode === 'manual'
+    const zh = lang === 'zh';
+    const label = zh
+      ? {
+          manual: '手动录入的用量页读数（无本地日志）',
+          sample: '合成示例，请勿提交',
+          case: '公开案例 #71487，请勿提交',
+        }[mode] || '用户提供的读数'
+      : mode === 'manual'
         ? 'Manually entered UI readings (no local logs)'
         : mode === 'sample'
           ? 'SYNTHETIC DEMO — DO NOT SUBMIT'
@@ -398,46 +419,87 @@ const Engine = (() => {
         iso(p.resetAt) || '—',
         p.balance ?? '—',
         p.resetCount ?? '—',
-        p.source,
+        zh
+          ? { log: '会话日志', csv: 'CSV', manual: '手动录入', snapshot: '额度快照' }[p.source]
+          : p.source,
       ].join(' | ');
-    const lines = [
-      '# Codex allowance review · ' + label,
-      '',
-      'Could you verify the applicable window, reset history and credit ledger at the times below? Please check whether these values reflect shared usage, delayed updates or a change in entitlement.',
-      '',
-      '- Meter: Codex · ' + points[0].windowMinutes + ' min · all timestamps UTC',
-      '- Scope: ' +
-        iso(points[0].timestamp) +
-        ' to ' +
-        iso(points.at(-1).timestamp) +
-        ' · ' +
-        points.length +
-        ' readings',
-      '- Review flags: ' +
-        result.flags.length +
-        ' · rapid drop threshold: ' +
-        threshold +
-        ' percentage points in ' +
-        minutes +
-        ' minutes',
-      '- Import (all windows): ' +
-        stats.duplicate +
-        ' duplicate readings, ' +
-        stats.invalid +
-        ' invalid rows/windows, ' +
-        stats.badOptional +
-        ' invalid optional fields, ' +
-        stats.skipped +
-        ' oversized lines, ' +
-        stats.legacy +
-        ' entries without an explicit meter ID, ' +
-        stats.missing +
-        ' missing snapshots.',
-      '- Missing values are unknown. These are sampled observations, not a full ledger. They cannot prove an incorrect debit or attribute activity to a particular task.',
-      '',
-      '## Observations',
-      '',
-    ];
+    const lines = zh
+      ? [
+          '# Codex 额度复盘 · ' + label,
+          '',
+          '请帮我核对下列时段的额度窗口、重置历史和点数明细，并确认这些读数是否受共享用量、更新延迟或套餐权益变化影响。',
+          '',
+          '- 额度窗口为 Codex ' + points[0].windowMinutes + ' 分钟，所有时间均为 UTC。',
+          '- 时间范围为 ' +
+            iso(points[0].timestamp) +
+            ' 至 ' +
+            iso(points.at(-1).timestamp) +
+            '，共 ' +
+            points.length +
+            ' 条读数。',
+          '- 共 ' +
+            result.flags.length +
+            ' 个待核查事件。快速下降阈值为 ' +
+            minutes +
+            ' 分钟内下降 ' +
+            threshold +
+            ' 个百分点。',
+          '- 所有窗口的导入统计包含 ' +
+            stats.duplicate +
+            ' 条重复读数、' +
+            stats.invalid +
+            ' 个无效行或窗口、' +
+            stats.badOptional +
+            ' 个无效可选字段、' +
+            stats.skipped +
+            ' 行超长记录、' +
+            stats.legacy +
+            ' 条未标明额度池的记录、' +
+            stats.missing +
+            ' 条缺少快照的记录。',
+          '- 缺失值表示未知。采样记录无法覆盖所有用量，不能证明扣费有误，也无法将用量归因到特定任务。',
+          '',
+          '## 核查事件',
+          '',
+        ]
+      : [
+          '# Codex allowance review · ' + label,
+          '',
+          'Could you verify the applicable window, reset history and credit ledger at the times below? Please check whether these values reflect shared usage, delayed updates or a change in entitlement.',
+          '',
+          '- Meter: Codex · ' + points[0].windowMinutes + ' min · all timestamps UTC',
+          '- Scope: ' +
+            iso(points[0].timestamp) +
+            ' to ' +
+            iso(points.at(-1).timestamp) +
+            ' · ' +
+            points.length +
+            ' readings',
+          '- Review flags: ' +
+            result.flags.length +
+            ' · rapid drop threshold: ' +
+            threshold +
+            ' percentage points in ' +
+            minutes +
+            ' minutes',
+          '- Import (all windows): ' +
+            stats.duplicate +
+            ' duplicate readings, ' +
+            stats.invalid +
+            ' invalid rows/windows, ' +
+            stats.badOptional +
+            ' invalid optional fields, ' +
+            stats.skipped +
+            ' oversized lines, ' +
+            stats.legacy +
+            ' entries without an explicit meter ID, ' +
+            stats.missing +
+            ' missing snapshots.',
+          '- Missing values are unknown. These are sampled observations, not a full ledger. They cannot prove an incorrect debit or attribute activity to a particular task.',
+          '',
+          '## Observations',
+          '',
+        ];
     const ids = new Set([0, points.length - 1]);
     for (const f of result.flags) {
       ids.add(f.i);
@@ -450,32 +512,45 @@ const Engine = (() => {
       }
       const addendum =
         f.kind === 'spent'
-          ? ' · saved resets ' + f.a.resetCount + ' → ' + f.b.resetCount
+          ? (zh ? ' · 可用重置次数 ' : ' · saved resets ') + f.a.resetCount + ' → ' + f.b.resetCount
           : f.kind === 'balance'
-            ? ' · credit balance ' + f.a.balance + ' → ' + f.b.balance
+            ? (zh ? ' · 点数余额 ' : ' · credit balance ') + f.a.balance + ' → ' + f.b.balance
             : f.kind === 'flip' || f.kind === 'back'
-              ? ' · next reset ' + iso(f.a.resetAt) + ' → ' + iso(f.b.resetAt)
+              ? (zh ? ' · 预计重置时间 ' : ' · next reset ') +
+                iso(f.a.resetAt) +
+                ' → ' +
+                iso(f.b.resetAt)
               : '';
       lines.push(
         '- ' +
           iso(f.b.timestamp) +
           ' · ' +
-          english[f.kind] +
+          (zh ? titles : english)[f.kind] +
           ' · ' +
           (f.manual
-            ? 'UI ' + f.manual.remaining + '% vs record ' + f.b.remaining + '%'
-            : f.a.remaining + '% → ' + f.b.remaining + '% from ' + iso(f.a.timestamp)) +
+            ? (zh ? '页面 ' : 'UI ') +
+              f.manual.remaining +
+              (zh ? '% 与记录 ' : '% vs record ') +
+              f.b.remaining +
+              '%'
+            : f.a.remaining +
+              '% → ' +
+              f.b.remaining +
+              (zh ? '% · 起点 ' : '% from ') +
+              iso(f.a.timestamp)) +
           addendum,
       );
     }
     if (!result.flags.length)
       lines.push(
-        'No matching flags under the selected rules. This does not verify the billing outcome.',
+        zh
+          ? '当前规则未标出事件。仅凭这些读数无法确认计费是否正确。'
+          : 'No matching flags under the selected rules. This does not verify the billing outcome.',
       );
     if (result.comparisons.length)
       lines.push(
         '',
-        '## Manually entered page readings',
+        zh ? '## 手动录入的用量页读数' : '## Manually entered page readings',
         '',
         ...result.comparisons.map((v) => {
           if (v.within) ids.add(v.i);
@@ -486,27 +561,38 @@ const Engine = (() => {
             v.pageReading.remaining +
             '% · ' +
             (v.within
-              ? 'nearest record ' + iso(v.p.timestamp) + ' (' + v.p.remaining + '%)'
-              : 'no unambiguous record within two minutes')
+              ? (zh ? '最近读数 ' : 'nearest record ') +
+                iso(v.p.timestamp) +
+                ' (' +
+                v.p.remaining +
+                '%)'
+              : zh
+                ? '两分钟内没有无冲突的读数'
+                : 'no unambiguous record within two minutes')
           );
         }),
       );
     lines.push(
       '',
-      '## Supporting readings',
+      zh ? '## 相关读数' : '## Supporting readings',
       '',
-      'UTC | Remaining | Next reset UTC | Credit balance | Saved resets | Source',
+      zh
+        ? 'UTC | 剩余额度 | 预计重置时间 UTC | 点数余额 | 可用重置次数 | 来源'
+        : 'UTC | Remaining | Next reset UTC | Credit balance | Saved resets | Source',
       '---|---:|---|---:|---:|---',
     );
     // Avoid exceeding the browser's function argument limit on large imports.
     for (const i of [...ids].sort((a, b) => a - b)) lines.push(row(points[i]));
     lines.push(
       '',
-      'Generated locally with QuotaReceipt. Check the account and workspace separately before sharing.',
+      zh
+        ? '由 QuotaReceipt 在本机生成。分享前请另行核对账号和工作区。'
+        : 'Generated locally with QuotaReceipt. Check the account and workspace separately before sharing.',
     );
     return lines.join('\n');
   }
   return {
+    InputError,
     round,
     time,
     iso,

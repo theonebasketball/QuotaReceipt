@@ -1082,3 +1082,129 @@ textarea {
 #content input {
   min-width: 0;
 }
+
+/* Language controls stay beside the guide, even when short labels wrap. */
+.locale button {
+  min-width: 0;
+  padding-inline: 11px;
+  font-weight: 550;
+}
+.flag .spread {
+  gap: 6px;
+}
+.flag time {
+  white-space: nowrap;
+}
+#content,
+#content > *,
+.pair,
+.detail > * {
+  min-width: 0;
+}
+#content .choice div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#content .mutebox,
+.detail span {
+  overflow-wrap: anywhere;
+}
+#reportLang {
+  max-width: 100%;
+}
+#content .btn,
+.dropzone {
+  white-space: normal;
+}
+@media (max-width: 645px) {
+  .bar .sep,
+  .safe {
+    display: none;
+  }
+  .table-head {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 480px) {
+  .bar .tools {
+    gap: 8px;
+  }
+  .locale button {
+    padding-inline: 8px;
+    min-width: 0;
+  }
+  .brand {
+    font-size: 17px;
+    gap: 5px;
+  }
+  .brand svg {
+    width: 26px;
+  }
+  .heading .line,
+  .legend,
+  .table-head .tools,
+  .plot > .spread {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .legend {
+    justify-content: space-between;
+  }
+  .table-head .tools {
+    width: 100%;
+    justify-content: space-between;
+  }
+  #content .actions {
+    gap: 8px;
+  }
+  .detail {
+    font-size: 11px;
+  }
+  .trio {
+    gap: 6px;
+  }
+  .dropzone {
+    padding: 12px;
+  }
+  .dropzone small {
+    font-size: 11px;
+  }
+  #stats {
+    justify-content: space-between;
+  }
+  html:lang(en) .heading h1 {
+    font-size: 20px;
+  }
+}
+@media (max-width: 400px) {
+  #guide i {
+    display: none;
+  }
+  .bar .tools {
+    gap: 6px;
+  }
+  .brand {
+    font-size: 16px;
+  }
+  .locale button {
+    padding-inline: 6px;
+  }
+  .plot .switch button {
+    min-width: 0;
+    padding-inline: 7px;
+  }
+}
+@media (max-width: 359px) {
+  .brand svg {
+    display: none;
+  }
+  .heading .btn {
+    padding-inline: 6px;
+  }
+  #content .actions .btn {
+    flex: 1;
+  }
+  .flag .spread {
+    flex-wrap: wrap;
+  }
+}

@@ -153,10 +153,12 @@ function draw() {
       '<small>' +
       (bySample ? '#' + (i + 1) + ' · ' : '') +
       fmt(p.timestamp, 5, 19) +
-      '</small>剩余 <b>' +
+      '</small>' +
+      t('tip') +
+      '<b>' +
       pct(p.remaining) +
       '</b>' +
-      (result.byIndex.has(i) ? '<em>' + E.titles[result.byIndex.get(i)[0].kind] + '</em>' : '');
+      (result.byIndex.has(i) ? '<em>' + flagName(result.byIndex.get(i)[0].kind) + '</em>' : '');
     tip.hidden = false;
     tip.style.left =
       Math.max(0, cx + tip.offsetWidth + 15 > w ? cx - tip.offsetWidth - 12 : cx + 12) + 'px';

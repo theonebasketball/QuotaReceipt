@@ -1,2 +1,27 @@
-// Start with a synthetic timeline. Read local files only after a user selects them.
+// Static labels and dynamic readings share the same active language.
+function setLanguage(next) {
+  if (next === language) return;
+  language = next;
+  if ($('modal').open) closeModal();
+  $('toast').hidden = true;
+  translatePage();
+  paint();
+}
+for (const button of document.querySelectorAll('[data-lang]')) {
+  button.onclick = () => {
+    const next = button.dataset.lang;
+    setLanguage(next);
+    // replaceState avoids a reload or an extra history entry on each switch.
+    // Local file origins may disallow it. The in-memory switch still works.
+    try {
+      history.replaceState(null, '', '#' + next);
+    } catch {
+      location.hash = next;
+    }
+  };
+}
+window.addEventListener('hashchange', () =>
+  setLanguage(resolveLanguage(location.hash, navigator.language)),
+);
+translatePage();
 loadData(sample(), 'sample');

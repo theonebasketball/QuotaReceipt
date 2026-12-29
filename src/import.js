@@ -40,19 +40,36 @@ async function stream(b, file, signal, update) {
     reader.cancel().catch(() => {});
   }
 }
+class ImportWarning extends Error {}
 function importDialog() {
   modal(
-    '导入额度读数',
-    '<p>选择同一账号、套餐和工作区的文件。成功导入后会替换当前视图，原文件不会更改。</p>' +
+    t('importTitle'),
+    '<p>' +
+      t('importHint') +
+      '</p>' +
       '<input hidden id="files" type="file" accept=".jsonl,.ndjson,.csv" multiple><button class="dropzone" id="drop">' +
       icon('upload', 29) +
-      '选择文件或拖放到这里<small>JSONL / NDJSON / CSV · 支持多选</small></button>' +
-      '<div id="status" role="status" hidden></div><section><h3>在哪里找到日志？</h3><p>macOS 在文件选择器中按 ⌘ ⇧ G，输入 <code>~/.codex/sessions/</code>。Windows 可在资源管理器输入 <code>%USERPROFILE%\\.codex\\sessions</code>。按日期进入目录，选择相关的 <code>rollout-*.jsonl</code>。</p></section>' +
-      '<button class="btn full colored" id="pair">没有日志？手动录入两次读数</button>' +
-      '<div class="mutebox">只解析所选文件。无需登录，不连接服务器。不要选择 auth.json、密钥或整个主目录。</div>' +
+      t('choose') +
+      '<small>' +
+      t('multi') +
+      '</small></button>' +
+      '<div id="status" role="status" hidden></div><section><h3>' +
+      t('findLogs') +
+      '</h3><p>' +
+      t('logPath') +
+      '</p></section>' +
+      '<button class="btn full colored" id="pair">' +
+      t('manualLink') +
+      '</button>' +
+      '<div class="mutebox">' +
+      t('localOnly') +
+      '</div>' +
       '<div class="spread"><button class="quiet colored" id="tpl">' +
       icon('file') +
-      '下载 CSV 示例</button><button class="quiet" id="fmt">查看格式 ' +
+      t('template') +
+      '</button><button class="quiet" id="fmt">' +
+      t('format') +
+      ' ' +
       icon('right', 13) +
       '</button></div>',
   );
@@ -99,15 +116,15 @@ function importDialog() {
     status.hidden = false;
     try {
       if (files.some((f) => !/(\.jsonl|\.ndjson|\.csv)$/i.test(f.name)))
-        throw Error('请选择 JSONL、NDJSON 或 CSV 文件。');
+        throw new ImportWarning(t('wrongType'));
       const total = files.reduce((v, f) => v + f.size, 0);
       const update = (r) =>
         (status.textContent =
-          '正在本机读取 ' +
+          t('progress') +
           files.length +
-          ' 个文件 · ' +
+          t('fileCount') +
           Math.floor((100 * (done + r)) / Math.max(total, 1)) +
-          '% · 关闭窗口可取消');
+          t('cancel'));
       for (const f of files) {
         update(0);
         await stream(b, f, control.signal, update);
@@ -116,25 +133,32 @@ function importDialog() {
       if (control.signal.aborted) return;
       const next = E.finish(b);
       if (!next.data.length)
-        throw Error(
-          '没有有效读数。请检查时间戳、窗口长度和 rate_limits 字段。无效行或窗口 ' +
+        throw new ImportWarning(
+          t('noData') +
             b.stats.invalid +
-            '，缺少快照 ' +
+            t('missingCount') +
             b.stats.missing +
-            '，忽略 ' +
+            t('ignoredCount') +
             b.stats.ignored +
-            '，超长行 ' +
+            t('skippedCount') +
             b.stats.skipped +
-            '。原视图已保留。',
+            t('preserved'),
         );
       loadData(next, 'import');
-      toast('已读取 ' + number(next.data.length) + ' 条额度快照');
+      toast(
+        t('read') +
+          number(next.data.length) +
+          (next.data.length === 1 ? t('singleSnapshot') : t('loaded')),
+      );
     } catch (e) {
       if (!control.signal.aborted) {
         status.className = 'error';
-        status.textContent = /^[一-龥]/.test(e.message)
-          ? e.message
-          : '未能读取文件。请确认文件可用、采用 UTF-8 编码，并重试。';
+        status.textContent =
+          e instanceof ImportWarning
+            ? e.message
+            : e instanceof E.InputError
+              ? t(e.code)
+              : t('readError');
       }
     } finally {
       $('modal').removeEventListener('close', cancel);
@@ -169,35 +193,35 @@ function pairDialog(edit = false) {
       '"></label>';
     return (
       '<section class="pair"><h3>' +
-      (i ? '第二次' : '第一次') +
-      '读数</h3>' +
+      (i ? t('secondReading') : t('firstReading')) +
+      '</h3>' +
       field(
         'time',
-        '记录时间（' + zone() + '）',
+        t('recordTime') + zone() + t('endParen'),
         'datetime-local',
         'required step="0.001"',
         stamp(p?.timestamp ?? start - (i ? 0 : 300000)).slice(0, edit ? 23 : 16),
       ) +
       '<div class="trio">' +
-      field('r', '剩余 %', 'number', 'min="0" max="100" required step="any"', p?.remaining) +
+      field('r', t('percent'), 'number', 'min="0" max="100" required step="any"', p?.remaining) +
       field(
         'c',
-        '点数余额',
+        t('balance'),
         'number',
-        'min="0" max="1000000000000" step="any" placeholder="选填"',
+        'min="0" max="1000000000000" step="any" placeholder="' + t('optional') + '"',
         p?.balance,
       ) +
       field(
         'k',
-        '重置次数',
+        t('resets'),
         'number',
-        'min="0" max="999999" step="1" placeholder="选填"',
+        'min="0" max="999999" step="1" placeholder="' + t('optional') + '"',
         p?.resetCount,
       ) +
       '</div>' +
       field(
         'z',
-        '下次重置时间（选填）',
+        t('optionalReset'),
         'datetime-local',
         'step="0.001"',
         stamp(p?.resetAt).slice(0, 23),
@@ -206,12 +230,24 @@ function pairDialog(edit = false) {
     );
   }
   modal(
-    '手动录入两次读数',
-    '<p>照着同一账号、同一额度窗口的两张截图填写。以页面的剩余比例为准。提交后将替换当前数据和对照记录。</p>' +
-      '<form id="pairForm"><label>额度窗口<select id="pairMeter"><option value="10080">周额度</option><option value="300">5 小时额度</option></select></label>' +
+    t('pair'),
+    '<p>' +
+      t('pairHint') +
+      '</p>' +
+      '<form id="pairForm"><label>' +
+      t('meter') +
+      '<select id="pairMeter"><option value="10080">' +
+      t('weekly') +
+      '</option><option value="300">' +
+      t('shortMeter') +
+      '</option></select></label>' +
       block(0) +
       block(1) +
-      '<p class="error" id="pairError"></p><div class="actions"><button type="button" class="btn" id="goFiles">选择文件</button><button class="btn primary">生成复盘</button></div></form>',
+      '<p class="error" id="pairError"></p><div class="actions"><button type="button" class="btn" id="goFiles">' +
+      t('chooseFiles') +
+      '</button><button class="btn primary">' +
+      t('generate') +
+      '</button></div></form>',
   );
   $('pairMeter').value = String(meter);
   $('goFiles').onclick = importDialog;
@@ -234,7 +270,7 @@ function pairDialog(edit = false) {
       );
     }
     if (b.data.length !== 2 || b.stats.badOptional || b.data[0].timestamp >= b.data[1].timestamp) {
-      $('pairError').textContent = '请检查输入。第二次采样应晚于第一次，年份范围为 2020–2099。';
+      $('pairError').textContent = t('invalidPair');
       return;
     }
     b.data.forEach((p) => (p.source = 'manual'));

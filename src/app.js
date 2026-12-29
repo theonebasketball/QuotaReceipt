@@ -47,10 +47,10 @@ const hm = (t) => fmt(t, 11, 16),
 const elapsed = (a, b) => {
   const s = Math.round((b.timestamp - a.timestamp) / 1000);
   return s < 60
-    ? s + ' 秒'
+    ? s + t('seconds')
     : s < 3600
-      ? E.round(Math.round(s / 6) / 10) + ' 分钟'
-      : Math.round(s / 360) / 10 + ' 小时';
+      ? E.round(Math.round(s / 6) / 10) + t('minutes')
+      : Math.round(s / 360) / 10 + t('hours');
 };
 const tone = (k) =>
   k === 'drop'
@@ -82,7 +82,7 @@ function toast(t) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => ($('toast').hidden = true), 4100);
 }
-function close() {
+function closeModal() {
   $('modal').close();
 }
 function modal(title, html) {
@@ -91,12 +91,12 @@ function modal(title, html) {
   if (!$('modal').open) $('modal').showModal();
   $('modal').scrollTop = 0;
 }
-$('close').onclick = close;
+$('close').onclick = closeModal;
 $('modal').addEventListener('click', (e) => {
   if (e.target === $('modal')) {
     const b = e.target.getBoundingClientRect();
     if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom)
-      close();
+      closeModal();
   }
 });
 // Replace the active dataset only after the entire batch has passed validation.
@@ -112,7 +112,7 @@ function loadData(next, kind) {
   meter = pack.data.some((p) => p.windowMinutes === 10080) ? 10080 : 300;
   reverse = true;
   $('filter').value = 'all';
-  close();
+  closeModal();
   render();
 }
 /** Recompute the analysis when the window, selection, or rules change. */
@@ -133,16 +133,21 @@ function render() {
         (!range || (v.timestamp >= range[0] && v.timestamp <= range[1])),
     ),
   );
+  paint();
+}
+
+// Language changes only repaint the view. Keep the active range, pages and comparisons.
+function paint() {
   const first = points[0],
     last = points.at(-1);
   $('source').innerHTML =
     (mode === 'sample'
-      ? '示例数据'
+      ? t('sample')
       : mode === 'case'
-        ? '公开案例'
+        ? t('case')
         : mode === 'manual'
-          ? '手动录入'
-          : '已导入') + icon('down', 13);
+          ? t('manual')
+          : t('imported')) + icon('down', 13);
   $('source').classList.toggle('live', mode === 'import' || mode === 'manual');
   $('period').innerHTML =
     icon('calendar', 15) +
@@ -151,12 +156,15 @@ function render() {
     (fmt(first.timestamp, 0, 10) === fmt(last.timestamp, 0, 10)
       ? hm(last.timestamp)
       : fmt(last.timestamp, 0)) +
-    ' <button id="tz" title="切换 UTC 与北京时间">' +
+    ' <button id="tz" title="' +
+    t('zone') +
+    '">' +
     zone() +
     '</button> · ' +
     number(points.length) +
-    ' 次采样 <button id="range">' +
-    (range ? '已限定时段' : '限定时段') +
+    (points.length === 1 ? t('singleSample') : t('samples')) +
+    ' <button id="range">' +
+    (range ? t('rangeOn') : t('range')) +
     '</button>';
   $('range').onclick = chooseRange;
   $('tz').onclick = () => {
@@ -167,18 +175,22 @@ function render() {
   const s = pack.stats;
   $('notice').innerHTML =
     mode === 'case'
-      ? '公开案例 · GitHub #71487 的 7 组读数。打开重置时间折返事件，核对四次相邻采样。<button id="clear">返回示例</button>'
-      : (mode === 'manual' ? '手动记录共 ' : '本次导入共 ') +
+      ? t('caseIntro') + '<button id="clear">' + t('returnDemo') + '</button>'
+      : (mode === 'manual' ? t('manualCount') : t('importCount')) +
         number(pack.data.length) +
-        ' 条快照（所有窗口），已去重 ' +
+        (pack.data.length === 1 ? t('singleAcross') : t('across')) +
         s.duplicate +
-        ' 条。' +
-        (s.invalid + s.skipped + s.badOptional > 0 ? '有无效或超长记录，请检查导入详情。' : '') +
-        '<button id="details">导入详情</button><button id="clear">清除数据</button>';
+        t('endSentence') +
+        (s.invalid + s.skipped + s.badOptional > 0 ? t('invalidImport') : '') +
+        '<button id="details">' +
+        t('details') +
+        '</button><button id="clear">' +
+        t('clear') +
+        '</button>';
   $('clear').onclick = () => loadData(sample(), 'sample');
   if ($('details')) {
     if (mode === 'manual') {
-      $('details').textContent = '修改读数';
+      $('details').textContent = t('edit');
       $('details').onclick = () => pairDialog(true);
     } else $('details').onclick = importStats;
   }
@@ -218,21 +230,26 @@ function render() {
       max = Math.max(max ?? 0, E.round(a.remaining - b.remaining));
   }
   $('stats').innerHTML = [
-    stat('末次剩余', last.ambiguous ? '冲突' : number(last.remaining), last.ambiguous ? '' : '%'),
-    stat('最大相邻降幅', number(max), max == null ? '' : '百分点'),
-    stat('末次点数余额', last.ambiguous ? '—' : number(last.balance)),
+    stat(
+      t('lastRemaining'),
+      last.ambiguous ? t('conflict') : number(last.remaining),
+      last.ambiguous ? '' : '%',
+    ),
+    stat(t('maxDrop'), number(max), max == null ? '' : t('pp')),
+    stat(t('lastBalance'), last.ambiguous ? '—' : number(last.balance)),
   ].join('<span class="sep"></span>');
-  $('stats').children[2].title =
-    '相邻采样间隔不超过 ' + minutes + ' 分钟，排除重置时间变化与跨周期';
+  $('stats').children[2].title = t('gapHint') + minutes + t('gapEnd');
   $('flag-count').textContent = number(result.flags.length);
   $('plot-note').innerHTML =
     points.length > 1
-      ? '<button id="axis" title="切换实际时间与采样顺序。相邻间隔超 ' +
+      ? '<button id="axis" title="' +
+        t('axisHint') +
         minutes +
-        ' 分钟断线">' +
-        (bySample ? '等距采样' : '实际时间') +
+        t('axisEnd') +
+        '">' +
+        (bySample ? t('bySample') : t('byTime')) +
         ' ⇄</button>'
-      : '仅有一条读数';
+      : t('single');
   if ($('axis'))
     $('axis').onclick = () => {
       bySample = !bySample;
@@ -246,13 +263,14 @@ function render() {
 function describe(f) {
   const { a, b, kind, manual } = f;
   if (kind === 'balance')
-    return number(a.balance) + ' → ' + number(b.balance) + ' 点，额度仍有 ' + pct(b.remaining);
+    return number(a.balance) + ' → ' + number(b.balance) + t('creditChange') + pct(b.remaining);
   if (kind === 'spent')
-    return a.resetCount + ' → ' + b.resetCount + ' 次，剩余 ' + pct(b.remaining);
+    return a.resetCount + ' → ' + b.resetCount + t('spentChange') + pct(b.remaining);
   if (kind === 'flip' || kind === 'back') return fmt(a.resetAt) + ' → ' + fmt(b.resetAt);
-  if (kind === 'compare') return '页面 ' + pct(manual.remaining) + ' · 记录 ' + pct(b.remaining);
+  if (kind === 'compare')
+    return t('pageValue') + pct(manual.remaining) + ' · ' + t('logged') + pct(b.remaining);
   if (kind === 'drop')
-    return elapsed(a, b) + '内下降 ' + number(E.round(a.remaining - b.remaining)) + ' 个百分点';
+    return dropDescription(elapsed(a, b), number(E.round(a.remaining - b.remaining)));
   return pct(a.remaining) + ' → ' + pct(b.remaining);
 }
 function renderFlags() {
@@ -268,7 +286,7 @@ function renderFlags() {
           '">' +
           glyph(...tone(f.kind)) +
           '<span class="text"><span class="spread"><strong>' +
-          E.titles[f.kind] +
+          flagName(f.kind) +
           '</strong><time>' +
           (multi ? fmt(f.b.timestamp) : hm(f.b.timestamp)) +
           '</time></span><span class="desc">' +
@@ -281,20 +299,22 @@ function renderFlags() {
     '<div class="empty">' +
       icon('check', 28) +
       '<strong>' +
-      (points.length === 1 ? '需要更多读数' : '没有命中核查规则') +
+      (points.length === 1 ? t('needMore') : t('noFlags')) +
       '</strong>' +
-      (points.length === 1
-        ? '再导入另一时间点的快照，才能比较变化。'
-        : '当前采样无法覆盖所有使用和计费记录。') +
+      (points.length === 1 ? t('needHint') : t('noFlagsHint')) +
       '</div>';
   if (flags.length > 25) {
     $('flags').insertAdjacentHTML(
       'beforeend',
-      '<div class="spread"><button id="fp">上一组</button>' +
+      '<div class="spread"><button id="fp">' +
+        t('previousGroup') +
+        '</button>' +
         (flagPage + 1) +
         ' / ' +
         Math.ceil(flags.length / 25) +
-        '<button id="fn">下一组</button></div>',
+        '<button id="fn">' +
+        t('nextGroup') +
+        '</button></div>',
     );
     $('fp').disabled = !flagPage;
     $('fn').disabled = (flagPage + 1) * 25 >= flags.length;
@@ -320,23 +340,33 @@ function renderFlags() {
 function chooseRange() {
   const all = pack.data.filter((p) => p.windowMinutes === meter);
   modal(
-    '限定分析时段',
-    '<p>当前窗口有 ' +
+    t('rangeTitle'),
+    '<p>' +
+      t('rangeCount') +
       all.length +
-      ' 条读数，时间为 ' +
+      t('rangeZone') +
       zone() +
-      '。事件、列表和报告只包含所选时段。切换额度窗口将恢复全部时段。</p>' +
-      '<form id="rangeForm"><label>起点<input id="minDate" type="datetime-local" step="0.001" value="' +
+      t('rangeDesc') +
+      '</p>' +
+      '<form id="rangeForm"><label>' +
+      t('from') +
+      '<input id="minDate" type="datetime-local" step="0.001" value="' +
       stamp(points[0].timestamp).slice(0, 23) +
       '" required></label>' +
-      '<label>终点<input id="maxDate" type="datetime-local" step="0.001" value="' +
+      '<label>' +
+      t('to') +
+      '<input id="maxDate" type="datetime-local" step="0.001" value="' +
       stamp(points.at(-1).timestamp).slice(0, 23) +
       '" required></label>' +
-      '<p class="error" id="rangeError"></p><div class="actions"><button type="button" class="btn" id="allDates">全部时段</button><button class="btn primary">应用时段</button></div></form>',
+      '<p class="error" id="rangeError"></p><div class="actions"><button type="button" class="btn" id="allDates">' +
+      t('allDates') +
+      '</button><button class="btn primary">' +
+      t('applyRange') +
+      '</button></div></form>',
   );
   $('allDates').onclick = () => {
     range = null;
-    close();
+    closeModal();
     render();
   };
   $('rangeForm').onsubmit = (e) => {
@@ -345,11 +375,11 @@ function chooseRange() {
     const lo = E.time($('minDate').value + tz),
       hi = E.time($('maxDate').value + tz);
     if (!lo || !hi || lo > hi || !all.some((p) => p.timestamp >= lo && p.timestamp <= hi)) {
-      $('rangeError').textContent = '这段时间没有读数，请检查起止时间。';
+      $('rangeError').textContent = t('emptyRange');
       return;
     }
     range = [lo, hi];
-    close();
+    closeModal();
     render();
   };
 }
@@ -369,7 +399,7 @@ function renderTable() {
       return true;
     });
   if (reverse) ids.reverse();
-  $('sort').textContent = '采样时间 ' + (reverse ? '↓' : '↑');
+  $('sort').textContent = t('sampleTime') + ' ' + (reverse ? '↓' : '↑');
   const total = ids.length,
     pages = Math.max(1, Math.ceil(total / pageSize));
   page = Math.max(0, Math.min(page, pages - 1));
@@ -390,29 +420,32 @@ function renderTable() {
           !a || a.ambiguous || p.ambiguous || a.timestamp === p.timestamp
             ? '—'
             : crossing
-              ? '窗口变化'
+              ? t('changed')
               : p.timestamp - a.timestamp > minutes * 60000
-                ? '采样间隔长'
+                ? t('gap')
                 : d === 0
-                  ? '持平'
+                  ? t('flat')
                   : '<span class="' +
                     (d < 0 ? 'minus' : 'positive') +
                     '">' +
                     (d > 0 ? '+' : '') +
                     number(d) +
-                    ' 个百分点</span>';
+                    t('pointsUnit') +
+                    '</span>';
         const tag = flags.length
           ? '<span class="tag ' +
             tone(flags[0].kind)[0] +
             '">' +
-            E.titles[flags[0].kind] +
+            flagName(flags[0].kind) +
             (flags.length > 1 ? ' +' + (flags.length - 1) : '') +
             '</span>'
           : '<span class="faint">—</span>';
         return (
           '<tr data-idx="' +
           i +
-          '"><td><button title="查看这条读数">' +
+          '"><td><button title="' +
+          t('view') +
+          '">' +
           fmt(p.timestamp, 5, 19) +
           '</button></td><td><div class="measure"><span class="track"><b style="width:' +
           p.remaining +
@@ -431,17 +464,17 @@ function renderTable() {
           '</td></tr>'
         );
       })
-      .join('') || '<tr><td colspan="7" class="empty">此筛选条件下没有读数</td></tr>';
+      .join('') || '<tr><td colspan="7" class="empty">' + t('emptyFilter') + '</td></tr>';
   $('row-count').textContent = number(total);
   $('position').textContent = total
-    ? '显示 ' +
+    ? t('fromRow') +
       (start + 1) +
       '–' +
       Math.min(start + pageSize, total) +
-      ' 条，共 ' +
+      t('ofRows') +
       number(total) +
-      ' 条'
-    : '共 0 条';
+      t('endRows')
+    : t('noRows');
   $('pages').textContent = page + 1 + ' / ' + pages;
   $('prev').disabled = page === 0;
   $('next').disabled = page + 1 === pages;
@@ -481,53 +514,67 @@ function detail(i, choice) {
     r +
     '</span></div>';
   const note = f
-    ? '<div class="callout"><strong>' + describe(f) + '</strong><br>' + E.advice[f.kind] + '</div>'
+    ? '<div class="callout"><strong>' +
+      describe(f) +
+      '</strong><br>' +
+      flagAdvice(f.kind) +
+      '</div>'
     : '';
   const manualView = f?.manual;
   const left = manualView ?? a;
   const fields =
     row(
-      '字段',
-      manualView ? '用量页' : f?.kind === 'drop' ? '区间起点' : '上一条',
-      '当前读数',
+      t('field'),
+      manualView ? t('usagePage') : f?.kind === 'drop' ? t('startReading') : t('prior'),
+      t('current'),
       'head',
     ) +
-    row('采样时间', fmt(left?.timestamp, 5, 19), fmt(p.timestamp, 5, 19)) +
-    row('剩余额度', pct(left?.remaining), pct(p.remaining)) +
-    row('预计重置', fmt(left?.resetAt, 5, 19), fmt(p.resetAt, 5, 19)) +
-    row('点数余额', number(left?.balance), number(p.balance)) +
-    row('可用重置次数', number(left?.resetCount), number(p.resetCount));
+    row(t('sampleTime'), fmt(left?.timestamp, 5, 19), fmt(p.timestamp, 5, 19)) +
+    row(t('remaining'), pct(left?.remaining), pct(p.remaining)) +
+    row(t('expected'), fmt(left?.resetAt, 5, 19), fmt(p.resetAt, 5, 19)) +
+    row(t('balance'), number(left?.balance), number(p.balance)) +
+    row(t('available'), number(left?.resetCount), number(p.resetCount));
   let extra = '';
   if (f?.kind === 'flip') {
     let j = i - 1;
     while (j > 0 && points[j - 1].resetAt === points[i - 1].resetAt) j--;
     const context = points.slice(Math.max(0, j - 1), Math.min(points.length, i + 2));
     extra =
-      '<section><h3>相邻读数</h3>' +
+      '<section><h3>' +
+      t('context') +
+      '</h3>' +
       context
-        .map((v) => row(fmt(v.timestamp, 5, 19), pct(v.remaining), '重置 ' + fmt(v.resetAt)))
+        .map((v) =>
+          row(fmt(v.timestamp, 5, 19), pct(v.remaining), t('resetLabel') + fmt(v.resetAt)),
+        )
         .join('') +
       '</section>';
   }
   modal(
-    f ? E.titles[f.kind] : '读数详情',
+    f ? flagName(f.kind) : t('detail'),
     '<p>' +
-      E.windowName(meter) +
+      t(meter === 10080 ? 'weekMeter' : 'shortMeter') +
       ' · ' +
       fmt(p.timestamp, 0, 10) +
       ' · ' +
       zone() +
       ' · ' +
-      { log: '会话日志', snapshot: '额度快照', csv: 'CSV 记录', manual: '手动录入' }[p.source] +
+      { log: t('log'), snapshot: t('snapshot'), csv: t('csv'), manual: t('manual') }[p.source] +
       '</p>' +
       note +
       '<section>' +
       fields +
       '</section>' +
       extra +
-      '<p>“—” 表示未记录。' +
-      (f?.kind === 'drop' && p.resetAt == null ? '缺少重置时间，无法排除跨周期。' : '') +
-      '预计重置时间由源数据提供。</p><div class="actions"><button class="btn" id="toCompare">核对用量页</button><button class="btn primary" id="toReport">预览报告</button></div>',
+      '<p>' +
+      t('notRecorded') +
+      (f?.kind === 'drop' && p.resetAt == null ? t('unknownReset') : '') +
+      t('sourceTime') +
+      '</p><div class="actions"><button class="btn" id="toCompare">' +
+      t('compare') +
+      '</button><button class="btn primary" id="toReport">' +
+      t('preview') +
+      '</button></div>',
   );
   $('toReport').onclick = showReport;
   $('toCompare').onclick = () => compare(p.timestamp);
@@ -538,15 +585,18 @@ function renderChecks() {
       (v, i) =>
         '<div>' +
         fmt(v.pageReading.timestamp, 5, 19) +
-        ' · 页面 ' +
+        ' · ' +
+        t('pageValue') +
         pct(v.pageReading.remaining) +
         ' · ' +
         (v.within
-          ? '最近读数 ' + pct(v.p.remaining) + '，相差 ' + v.diff + ' 个百分点'
-          : '附近没有无冲突的读数') +
+          ? t('nearest') + pct(v.p.remaining) + t('difference') + v.diff + t('pointsUnit')
+          : t('noMatch')) +
         '<button data-del="' +
         i +
-        '">移除</button></div>',
+        '">' +
+        t('remove') +
+        '</button></div>',
     )
     .join('');
   document.querySelectorAll('[data-del]').forEach(
@@ -558,55 +608,82 @@ function renderChecks() {
       }),
   );
 }
-function compare(t) {
+function compare(timestamp) {
   modal(
-    '核对用量页',
-    '<p>输入你在 Codex 用量页或截图中看到的<strong>' +
-      E.windowName(meter) +
-      '</strong>。工具只比对前后 2 分钟内最近的一条读数，相差至少 5 个百分点时标记。</p>' +
-      '<form id="manual"><label>页面采样时间（' +
+    t('compare'),
+    '<p>' +
+      t('compareIntro') +
+      '<strong>' +
+      t(meter === 10080 ? 'weekMeter' : 'shortMeter') +
+      '</strong>' +
+      t('compareHint') +
+      '</p>' +
+      '<form id="manual"><label>' +
+      t('startTime') +
       zone() +
-      '）<input id="mt" type="datetime-local" step="0.001" required value="' +
-      stamp(t).slice(0, 23) +
+      t('endParen') +
+      '<input id="mt" type="datetime-local" step="0.001" required value="' +
+      stamp(timestamp).slice(0, 23) +
       '"></label>' +
-      '<label>页面剩余额度（%）<input id="mr" required type="number" step="any" min="0" max="100" placeholder="填写剩余百分比，如 48"></label><p>手填值单独列入当前报告，不改动原有曲线。' +
-      (['case', 'sample'].includes(mode) ? '当前处于演示模式。' : '') +
-      '</p><p class="error" id="me"></p><button class="btn primary full">添加对照读数</button></form>',
+      '<label>' +
+      t('visiblePercent') +
+      '<input id="mr" required type="number" step="any" min="0" max="100" placeholder="' +
+      t('remainingHint') +
+      '"></label><p>' +
+      t('compareSeparate') +
+      (['case', 'sample'].includes(mode) ? t('demoMode') : '') +
+      '</p><p class="error" id="me"></p><button class="btn primary full">' +
+      t('addCheck') +
+      '</button></form>',
   );
   $('manual').onsubmit = (e) => {
     e.preventDefault();
     const ts = E.time($('mt').value + (offset ? '+08:00' : 'Z'));
     if (range && ts && (ts < range[0] || ts > range[1])) {
-      $('me').textContent = '时间超出当前所选时段，请调整时段后重试。';
+      $('me').textContent = t('outsideRange');
       return;
     }
     if (!ts) {
-      $('me').textContent = '请输入有效的采样时间。';
+      $('me').textContent = t('invalidTime');
       return;
     }
     const r = E.round(+$('mr').value);
     manual = manual.filter((p) => p.timestamp !== ts || p.windowMinutes !== meter);
     manual.push({ timestamp: ts, remaining: r, windowMinutes: meter });
-    close();
+    closeModal();
     render();
     const v = result.comparisons.at(-1);
-    toast(v.within ? '已比对，相差 ' + v.diff + ' 个百分点' : '附近没有无冲突的读数，已单独记录');
+    toast(v.within ? t('compared') + v.diff + t('pointsUnit') : t('savedSeparate'));
     $('checks').scrollIntoView({ block: 'nearest' });
   };
 }
 $('compare').onclick = () => compare(points.at(-1).timestamp);
 $('rules').onclick = () => {
   modal(
-    '核查规则',
-    '<form id="rule-form"><label>快速下降阈值（百分点）<input type="number" min="1" max="100" required id="threshold" value="' +
+    t('rules'),
+    '<form id="rule-form"><label>' +
+      t('threshold') +
+      '<input type="number" min="1" max="100" required id="threshold" value="' +
       threshold +
-      '"></label><label>最长观察间隔（分钟）<input type="number" required min="1" max="180" id="minutes" value="' +
+      '"></label><label>' +
+      t('interval') +
+      '<input type="number" required min="1" max="180" id="minutes" value="' +
       minutes +
       '"></label>' +
-      '<p>连续不升的读数达到阈值时标记一次，重新开始累计。跨越已知重置点、重置时间改变或间隔过长时分段。相邻降幅指标只比较段内两条连续记录。</p>' +
-      '<p>相邻读数在观察间隔内，若点数减少且两端仍有额度、可用重置次数减少但额度未升，或同一重置时间下额度回升至少 5 个百分点，也会标记。</p>' +
-      '<p>单独检查同一时刻的冲突、重置时间提前、30 分钟内重置时间折返，以及手动输入的用量页差异。可疑读数可能来自共享使用或延迟同步。</p>' +
-      '<div class="actions"><button type="button" id="defaults" class="btn">恢复默认</button><button class="btn primary">应用规则</button></div></form>',
+      '<p>' +
+      t('dropRule') +
+      '</p>' +
+      '<p>' +
+      t('balanceRule') +
+      '</p>' +
+      '<p>' +
+      t('resetRule') +
+      '</p>' +
+      '<div class="actions"><button type="button" id="defaults" class="btn">' +
+      t('defaults') +
+      '</button><button class="btn primary">' +
+      t('applyRules') +
+      '</button></div></form>',
   );
   $('defaults').onclick = () => {
     $('threshold').value = 15;
@@ -616,7 +693,7 @@ $('rules').onclick = () => {
     e.preventDefault();
     threshold = +$('threshold').value;
     minutes = +$('minutes').value;
-    close();
+    closeModal();
     render();
   };
 };
@@ -632,34 +709,64 @@ function download(data, type, file) {
 }
 /** Generate the preview and download from the same report string. */
 function showReport() {
-  const text = E.report({ points, result, threshold, minutes, mode, stats: pack.stats });
+  let text;
   const name =
     'QuotaReceipt-' + mode + '-' + meter + 'm-' + E.iso(points.at(-1).timestamp).slice(0, 10);
   modal(
-    '导出核查报告',
+    t('report'),
     '<p>' +
-      E.windowName(meter) +
+      t(meter === 10080 ? 'weekMeter' : 'shortMeter') +
       ' · ' +
       points.length +
-      ' 条读数 · ' +
+      (points.length === 1 ? t('singleCount') : t('reportCount')) +
       result.flags.length +
-      ' 个事件。英文工单包含首尾、事件读数和手动对照。CSV 只含此窗口的原始数字与时间。列表筛选不影响导出。</p>' +
+      (result.flags.length === 1 ? t('singleFlag') : t('multipleFlags')) +
+      t('reportHint') +
+      '</p>' +
       (['case', 'sample'].includes(mode)
-        ? '<div class="callout">这是演示数据，请勿作为自己的工单提交。</div>'
+        ? '<div class="callout">' + t('demoWarning') + '</div>'
         : '') +
-      '<textarea aria-label="英文报告预览" readonly id="preview"></textarea><p>时间均为 UTC。已排除账号、路径、对话和代码，仍含用量与余额。分享前请复核。</p><div class="actions"><button class="btn" id="copy">复制工单</button><button class="btn" id="csv">读数 CSV</button><button class="btn primary" id="md">' +
+      '<label>' +
+      t('reportLanguage') +
+      '<select id="reportLang"><option value="zh" lang="zh-CN">中文</option><option value="en" lang="en">English</option></select></label><textarea aria-label="' +
+      t('reportPreview') +
+      '" readonly id="preview"></textarea><p>' +
+      t('reportPrivacy') +
+      '</p><div class="actions"><button class="btn" id="copy">' +
+      t('copy') +
+      '</button><button class="btn" id="csv">' +
+      t('csvDownload') +
+      '</button><button class="btn primary" id="md">' +
       icon('download') +
-      '报告 .md</button></div>',
+      t('mdDownload') +
+      '</button></div>',
   );
-  $('preview').value = text;
+  const selector = $('reportLang');
+  selector.value = language;
+  function refreshPreview() {
+    text = E.report({
+      points,
+      result,
+      threshold,
+      minutes,
+      mode,
+      stats: pack.stats,
+      lang: selector.value,
+    });
+    $('preview').lang = selector.value === 'zh' ? 'zh-CN' : 'en';
+    $('preview').value = text;
+    $('copy').textContent = t('copy');
+  }
+  selector.onchange = refreshPreview;
+  refreshPreview();
   $('copy').onclick = async () => {
     try {
       await navigator.clipboard.writeText(text);
-      $('copy').textContent = '已复制';
+      $('copy').textContent = t('copied');
     } catch {
       $('preview').focus();
       $('preview').select();
-      $('copy').textContent = document.execCommand('copy') ? '已复制' : '请手动复制';
+      $('copy').textContent = document.execCommand('copy') ? t('copied') : t('copyManually');
     }
   };
   $('csv').onclick = () => download(E.csv(points), 'text/csv', name + '.csv');
@@ -668,21 +775,35 @@ function showReport() {
 $('export').onclick = showReport;
 $('source').onclick = () => {
   modal(
-    '选择数据来源',
-    '<p>切换来源将替换当前数据和手填记录。用量文件只在此页面内处理。</p>' +
+    t('source'),
+    '<p>' +
+      t('sourceHint') +
+      '</p>' +
       '<button class="choice" id="demo">' +
       glyph('iris', 'trend') +
-      '<div><h3>合成示例</h3><p>49 个时间点，含周额度与 5 小时额度。</p></div>' +
+      '<div><h3>' +
+      t('synthetic') +
+      '</h3><p>' +
+      t('sampleHint') +
+      '</p></div>' +
       icon('right') +
       '</button>' +
       '<button class="choice" id="caseload">' +
       glyph('amber', 'reset') +
-      '<div><h3>公开案例 · GitHub #71487</h3><p>根据 openai/codex 问题单的 7 个读数重建，检查重置时间折返。</p></div>' +
+      '<div><h3>' +
+      t('case') +
+      ' · GitHub #71487</h3><p>' +
+      t('caseHint') +
+      '</p></div>' +
       icon('right') +
       '</button>' +
       '<button class="choice" id="own">' +
       glyph('teal', 'upload') +
-      '<div><h3>导入自己的读数</h3><p>选择本地 JSONL 日志、额度快照或 CSV。</p></div>' +
+      '<div><h3>' +
+      t('own') +
+      '</h3><p>' +
+      t('ownHint') +
+      '</p></div>' +
       icon('right') +
       '</button>',
   );
@@ -693,18 +814,18 @@ $('source').onclick = () => {
 function importStats() {
   const s = pack.stats;
   modal(
-    '导入详情',
+    t('details'),
     '<section>' +
       [
-        ['文件行数（非空）', s.lines],
-        ['保留的额度快照', pack.data.length],
-        ['重复快照', s.duplicate],
-        ['忽略的无关事件或窗口', s.ignored],
-        ['缺少额度快照', s.missing],
-        ['无效行或窗口', s.invalid],
-        ['已忽略的无效可选字段', s.badOptional],
-        ['超过 4 MiB 的行', s.skipped],
-        ['未明确标识额度池的记录', s.legacy],
+        [t('lines'), s.lines],
+        [t('kept'), pack.data.length],
+        [t('duplicates'), s.duplicate],
+        [t('irrelevant'), s.ignored],
+        [t('missing'), s.missing],
+        [t('invalid'), s.invalid],
+        [t('badOptional'), s.badOptional],
+        [t('tooLong'), s.skipped],
+        [t('legacy'), s.legacy],
       ]
         .map(
           (a) =>
@@ -716,20 +837,44 @@ function importStats() {
         )
         .join('') +
       '</section>' +
-      '<p>一行可含两种窗口。时间、窗口、剩余比例、重置时间、余额和次数完全相同的快照只保留一条。无法识别账号或额度池的旧格式需自行确认来源一致。</p>',
+      '<p>' +
+      t('statsHint') +
+      '</p>',
   );
 }
 function guide() {
   modal(
-    '使用指南',
-    '<section><h3>1　先看示例，再导入</h3><p>点击标题旁的数据来源，可切换到 GitHub #71487 的公开读数。导入自己的记录时，只选同一账号、工作区和套餐的文件，避免混淆额度池。没有日志时，点“导入日志”里的手动录入按钮，可照着截图填入两个时间点的读数。刷新页面后数据清空。</p></section>' +
-      '<section><h3>2　支持的输入</h3><p>UTF-8 JSONL，每行一个含时间戳的 Codex <code>event_msg → token_count → rate_limits</code>，或带 <code>timestamp</code> 的 <code>result.rateLimits</code> 快照。按窗口时长区分周额度（10080 分钟）和 5 小时（300 分钟）。没有快照的日志无法补算。</p></section>' +
-      '<section><h3>3　也可手工整理 CSV</h3><p>按此顺序填写，前 3 列必填，其余可留空。剩余比例用 0 到 100 的数字。时间使用带时区的 ISO 格式或 Unix 秒数。</p><code>' +
+    t('guide'),
+    '<section><h3>' +
+      t('guideDemo') +
+      '</h3><p>' +
+      t('guideDemoBody') +
+      '</p></section>' +
+      '<section><h3>' +
+      t('guideInput') +
+      '</h3><p>' +
+      t('guideInputBody') +
+      '</p></section>' +
+      '<section><h3>' +
+      t('guideCSV') +
+      '</h3><p>' +
+      t('guideCSVBody') +
+      '</p><code>' +
       E.csvHead +
       '</code><br><code>2026-12-28T08:30:00+08:00,10080,48,,960,1</code></section>' +
-      '<section><h3>4　看时间线，核对差异</h3><p>点事件或读数查看原始数值。点击图下的 ⇄ 可切换实际时间和等距采样。间隔超过观察时长时断线。限定时段后只分析和导出该区间，切换额度窗口会解除时段限制。用“核对用量页”输入截图上的剩余比例，手填记录只在报告中单列。点击调节图标可改变 15 分钟和 15 个百分点的默认规则。</p></section>' +
-      '<section><h3>5　分享前复核</h3><p>导出当前窗口的英文工单或 CSV。仅凭本机数据无法区分其他设备、ChatGPT 共享用量和延迟同步，无法证明计费错误。需要时请通过官方支持渠道核实。</p></section>' +
-      '<button class="btn primary" id="fromGuide">导入日志</button>',
+      '<section><h3>' +
+      t('guideReview') +
+      '</h3><p>' +
+      t('guideReviewBody') +
+      '</p></section>' +
+      '<section><h3>' +
+      t('guideShare') +
+      '</h3><p>' +
+      t('guideShareBody') +
+      '</p></section>' +
+      '<button class="btn primary" id="fromGuide">' +
+      t('import') +
+      '</button>',
   );
   $('fromGuide').onclick = importDialog;
 }

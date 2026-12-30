@@ -2,6 +2,10 @@
 
 **[在线体验 · 中文](https://theonebasketball.github.io/QuotaReceipt/#zh)**　·　**[Open in English](https://theonebasketball.github.io/QuotaReceipt/#en)**　·　[中文说明](README.md)
 
+[English tutorials](https://theonebasketball.github.io/QuotaReceipt/guides-en.html) · [中文排查教程](https://theonebasketball.github.io/QuotaReceipt/guides-zh.html)
+
+Start with [weekly resets](https://theonebasketball.github.io/QuotaReceipt/codex-reset-en.html), [fast drops](https://theonebasketball.github.io/QuotaReceipt/codex-quota-drop-en.html), [usage history](https://theonebasketball.github.io/QuotaReceipt/codex-history-en.html), [credit changes](https://theonebasketball.github.io/QuotaReceipt/codex-credits-en.html) or [contacting support](https://theonebasketball.github.io/QuotaReceipt/codex-support-en.html).
+
 Review weekly and five-hour Codex limits, check changes in credits, and prepare a support report from your own readings. Start with the built-in example. No account, download or API key is required.
 
 Use **中文 / English** in the top right to change languages without losing data, filters or comparisons. The [default link](https://theonebasketball.github.io/QuotaReceipt/) follows the browser language, using English for non-Chinese browsers. A language-specific link overrides that default.
@@ -39,7 +43,11 @@ Use Python 3.9+ and Node.js 20+. No dependency installation is needed.
 ```sh
 python3 build.py
 python3 build.py --check
+python3 -B src/guides.py
+python3 -B src/guides.py --check
 node --test tests/*.test.js
 ```
+
+Edit the tutorials in `src/guide_content.py` and their styles in `docs/guides.css`. The guide generator writes 12 static HTML pages and a sitemap.
 
 Edit the files under `src/`, then regenerate both the offline file and the identical Pages entry point in `docs/index.html`. See the [developer guide](CONTRIBUTING.md) for the source layout and verification steps.

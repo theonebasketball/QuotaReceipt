@@ -2,6 +2,10 @@
 
 **[在线体验 · 中文](https://theonebasketball.github.io/QuotaReceipt/#zh)**　·　**[Open in English](https://theonebasketball.github.io/QuotaReceipt/#en)**　·　[English guide](#english)　·　[离线版 / Offline HTML](QuotaReceipt.html)
 
+[中文排查教程](https://theonebasketball.github.io/QuotaReceipt/guides-zh.html)　·　[English tutorials](https://theonebasketball.github.io/QuotaReceipt/guides-en.html)
+
+从[周额度重置](https://theonebasketball.github.io/QuotaReceipt/codex-reset-zh.html)、[消耗过快](https://theonebasketball.github.io/QuotaReceipt/codex-quota-drop-zh.html)、[用量历史](https://theonebasketball.github.io/QuotaReceipt/codex-history-zh.html)、[点数变化](https://theonebasketball.github.io/QuotaReceipt/codex-credits-zh.html)或[联系支持](https://theonebasketball.github.io/QuotaReceipt/codex-support-zh.html)开始。
+
 核对 Codex 的周额度、5 小时额度和点数变化。打开页面先看示例，无需下载、登录或提供 API 密钥。
 
 Check Codex usage limits, compare snapshots and export a support report. Try the sample in your browser. Your logs stay on your device.
@@ -53,8 +57,12 @@ macOS 和 Linux 通常可以从 `~/.codex/sessions/` 找到按日期归档的日
 ```sh
 python3 build.py
 python3 build.py --check
+python3 -B src/guides.py
+python3 -B src/guides.py --check
 node --test tests/*.test.js
 ```
+
+修改教程正文请编辑 `src/guide_content.py`，排版样式在 `docs/guides.css`。生成脚本会更新 12 个静态页面和站点地图。
 
 入口模板在 `src/index.html`。编辑 `src/` 中的源码，重新生成根目录的离线文件和内容一致的 `docs/index.html`。详见[开发与验证说明](CONTRIBUTING.md)。
 
@@ -99,7 +107,11 @@ Use Python 3.9+ and Node.js 20+. No dependency installation is needed.
 ```sh
 python3 build.py
 python3 build.py --check
+python3 -B src/guides.py
+python3 -B src/guides.py --check
 node --test tests/*.test.js
 ```
+
+Edit the tutorials in `src/guide_content.py` and their styles in `docs/guides.css`. The guide generator writes 12 static HTML pages and a sitemap.
 
 Edit the files under `src/`, then regenerate both the offline file and the identical Pages entry point in `docs/index.html`. See the [developer guide](CONTRIBUTING.md) for the source layout and verification steps.

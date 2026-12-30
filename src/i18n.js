@@ -4,6 +4,7 @@ const messages = {
   heading: ['Codex 额度复盘', 'Codex usage review'],
   private: ['仅在本机处理', 'Processed locally'],
   guide: ['使用指南', 'Guide'],
+  tutorials: ['在线排查教程 ↗', 'Online tutorials ↗'],
   language: ['界面语言', 'Interface language'],
   export: ['导出报告', 'Export report'],
   import: ['导入日志', 'Import logs'],
@@ -396,6 +397,9 @@ function dropDescription(duration, amount) {
     : 'Down ' + amount + ' pp in ' + duration;
 }
 function translatePage() {
+  // The downloadable bundle can open the public guides on request, even from file://.
+  const guideBase = location.protocol === 'file:' ? 'https://theonebasketball.github.io/QuotaReceipt/' : './';
+  document.getElementById('tutorials').href = guideBase + 'guides-' + language + '.html';
   document.documentElement.lang = language === 'zh' ? 'zh-CN' : 'en';
   for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
   for (const el of document.querySelectorAll('[data-aria]'))

@@ -24,4 +24,10 @@ window.addEventListener('hashchange', () =>
   setLanguage(resolveLanguage(location.hash, navigator.language)),
 );
 translatePage();
-loadData(sample(), 'sample');
+// Tutorial links may select a built-in view only. Files are always chosen by the user.
+const entryView = new URLSearchParams(location.search).get('view');
+if (entryView === 'example' || entryView === 'report') loadData(publicCase(), 'case');
+else loadData(sample(), 'sample');
+if (entryView === 'manual') pairDialog();
+else if (entryView === 'import') importDialog();
+else if (entryView === 'report') showReport();

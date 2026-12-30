@@ -1,0 +1,172 @@
+"""Bilingual article copy. Each guide shares a slug, tool entry point and sources."""
+
+SOURCES = {
+    "limits": ("https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-shared-usage-limits",
+               "OpenAI · 共享额度", "OpenAI · Shared limits"),
+    "resets": ("https://help.openai.com/en/articles/20001498-how-resets-work-in-codex",
+               "OpenAI · 重置规则", "OpenAI · How resets work"),
+    "usage": ("https://help.openai.com/en/articles/20001478-reviewing-work-and-codex-usage-and-using-personal-analytics-in-chatgpt-desktop",
+              "OpenAI · 用量与分析", "OpenAI · Usage and analytics"),
+    "credits": ("https://help.openai.com/en/articles/12642688-using-credits-for-flexible-usage-in-chatgpt-freegopluspro",
+                "OpenAI · 点数规则", "OpenAI · Credit rates"),
+    "support": ("https://help.openai.com/en/articles/6614161-how-can-i-contact-support",
+                "OpenAI · 联系支持", "OpenAI · Contact support"),
+    "case": ("https://github.com/openai/codex/issues/71487", "公开记录 #71487", "Public issue #71487"),
+    "rules": ("https://github.com/theonebasketball/QuotaReceipt/blob/main/docs/data-and-rules.md",
+              "格式与判定规则", "File format and rules (中文)"),
+}
+
+GUIDES = [
+    {
+        "slug": "codex-reset", "view": "manual", "sources": ["case", "resets"],
+        "zh": {
+            "label": "周额度重置", "action": "手动录入两次读数",
+            "title": "Codex 显示重置了，为什么周额度还没恢复？",
+            "intro": "先找出两次读数各自的下次重置时间。余量从 100% 跳回 48% 时，如果原来的日期也回来了，就值得多留一条记录。",
+            "steps": [
+                ("确认看的是哪个窗口", "在用量页分别看周额度和 5 小时额度。它们可以在不同时间恢复。再确认看到的是定期刷新、自动重置，还是一枚尚未使用的重置机会。收到可用次数时，余量不会立即改变。"),
+                ("把两个时间分开记", "按页面显示的时区，记录观察时间、剩余百分比、下次重置日期和时刻。只填两次也能比较。若时间从 A 变成 B 再回到 A，请保留至少三次读数，用日志或 CSV 导入完整顺序。"),
+                ("回放一次日期折返", "打开下方公开案例，点「重置时间折返」。第一和第三行的下次重置时间完全相同。工具会标记 30 分钟内的这种折返。不要把中间的 52 个百分点直接算作任务消耗。"),
+            ],
+            "caption": "公开案例 #71487 · 观察时间均为 UTC，跨越 12 月 27 日和 28 日",
+            "head": ["观察时间", "剩余", "下次重置 · UTC"],
+            "note": "如果日期一直向后移动，先核对实际使用过的重置和适用窗口。若旧日期反复出现，可以把整段记录交给支持团队核对。",
+        },
+        "en": {
+            "label": "Weekly resets", "action": "Enter two readings",
+            "title": "My Codex quota reset. Why is the old balance back?",
+            "intro": "Check the next reset time on both readings. If the meter jumps from 100% back to 48% and the earlier date also returns, save another reading.",
+            "steps": [
+                ("Check which window refreshed", "Find the weekly and five-hour meters separately. They can refresh at different times. Was it a scheduled refresh, an automatic reset or a banked reset you received? A banked reset stays available until used or expired. Receiving one alone does not change the meter."),
+                ("Record two different times", "For each reading, note when you looked, the percentage left and when the next reset is due. Include the time zone. Two readings let you compare values. If the reset time moves from A to B and back to A, import at least three readings via logs or CSV to preserve the sequence."),
+                ("Replay the date change", "Open the public example below and select “Previous reset time returned”. The first and third rows below have exactly the same next reset. QuotaReceipt flags this pattern within 30 minutes. Treating the intervening 52 points as task usage would be premature."),
+            ],
+            "caption": "Public issue #71487 · Observed across Dec 27 and 28, UTC",
+            "head": ["Seen at", "Left", "Next reset · UTC"],
+            "note": "If the date moved forward and stayed there, check which reset you used and what it covered. If the old date keeps returning, send the sequence to support for review.",
+        },
+        "rows": [
+            ["23:58:46", "48%", "2027-01-02 22:33:54"],
+            ["00:03:46", "100%", "2027-01-04 00:03:46"],
+            ["00:08:46", "48%", "2027-01-02 22:33:54"],
+            ["00:13:46", "100%", "2027-01-04 00:11:54"],
+        ],
+    },
+    {
+        "slug": "codex-quota-drop", "view": "manual", "sources": ["limits", "rules"],
+        "zh": {
+            "label": "消耗过快", "action": "对照两张截图的读数",
+            "title": "Codex 额度几分钟就掉了一大截，怎么查？",
+            "intro": "只有两张截图也能查。先比较同一窗口里的剩余百分比，再看哪一段时间发生了变化。无需上传截图。",
+            "steps": [
+                ("在两张图上圈出三个值", "分别找出截图时间、剩余比例和下次重置时间。确认账号、工作区、套餐和窗口相同。若显示的是已用 38%，应填剩余 62%。"),
+                ("照着截图录入", "点上方按钮，选择「5 小时额度」或「周额度」。把两次时间换算到表单标注的时区，填入剩余百分比和已知的重置时间，点「生成复盘」。缺失的可选值留空。"),
+                ("先判断是否跨期", "下次重置时间若改变，或第二次观察已过原截止时间，把两段分开看。默认规则会标记同一段内 15 分钟累计下降至少 15 个百分点的情况。这是排查阈值，可以调整。"),
+            ],
+            "caption": "练习 · 同一天的 5 小时额度，时间均为 UTC",
+            "head": ["截图时间", "剩余", "下次重置"],
+            "note": "82% 到 62% 相差 20 个百分点，间隔 9 分钟。记下这段时间内的其他会话和共享用量。仅凭这两行无法把变化归到某一条提示词。",
+        },
+        "en": {
+            "label": "Fast drops", "action": "Compare two readings",
+            "title": "Why did my Codex quota drop so fast?",
+            "intro": "Two screenshots are enough to narrow down the interval. Compare the percentage left on the same meter. You can keep both images on your device.",
+            "steps": [
+                ("Find three values in each image", "Note the capture time, percentage remaining and next reset. Confirm the account, workspace, plan and meter match. If a screenshot says 38% used, enter 62% remaining."),
+                ("Enter the numbers", "Use the button above and select the five-hour or weekly allowance. Convert both timestamps to the time zone shown on the form. Enter the remaining percentages and known reset times, leave missing optional fields blank, then choose “Review changes”."),
+                ("Check for a window boundary", "Split the interval if the next reset changed or the second reading crossed the original deadline. By default QuotaReceipt flags a decline of at least 15 percentage points within 15 minutes in a single segment. You can adjust this review threshold."),
+            ],
+            "caption": "Practice · Same day, five-hour meter, all times UTC",
+            "head": ["Seen at", "Left", "Next reset"],
+            "note": "82% to 62% is a 20 percentage point drop in nine minutes. Note other sessions and any shared activity in this interval. The two rows alone cannot attribute the change to a single prompt.",
+        },
+        "rows": [["09:00", "82%", "12:30"], ["09:09", "62%", "12:30"]],
+    },
+    {
+        "slug": "codex-history", "view": "import", "sources": ["usage", "rules"],
+        "zh": {
+            "label": "用量历史", "action": "打开日志导入",
+            "title": "如何查看 Codex 用量历史，核对页面与本地日志？",
+            "intro": "在用量页查看当前余量。想知道昨天哪几分钟发生了变化，可以从本地会话文件里找带时间的额度记录。",
+            "steps": [
+                ("从用量页记一条基准", "个人账户可先看 ChatGPT 的「设置 → 用量」。记下观察时间、时区、窗口、剩余百分比和预计重置时间。记录当时选中的工作区。"),
+                ("只选相关日期的会话", "按下表找到 sessions 子目录。若设置过 CODEX_HOME，请从该目录进入 sessions。点「导入日志」，选择相关日期下同一账号和工作区的 rollout-*.jsonl 文件。不要选认证文件或整个主目录。"),
+                ("按窗口核对同一时刻", "选对应窗口，点「核对用量页」，填入第一步的时间和页面余量。工具取前后两分钟内最近的可比记录。相差至少 5 个百分点会标记。若两分钟内没有记录，就无法在该时刻核对。"),
+            ],
+            "caption": "常见的本地会话目录", "head": ["系统", "目录"],
+            "note": "本地日志只包含采样时刻。若文件缺少额度字段，不能从 token 数倒推出剩余额度。可改用手动录入，或从导入窗口下载 CSV 示例。",
+        },
+        "en": {
+            "label": "Usage history", "action": "Open log import",
+            "title": "How do I check Codex usage history against local logs?",
+            "intro": "The usage page gives you a current reading. To narrow down a change from yesterday, look for timestamped allowance readings in your local sessions.",
+            "steps": [
+                ("Capture a reference reading", "For a personal account, start with Settings → Usage in ChatGPT. Note when you looked, your time zone, the meter, percentage remaining and next reset. Record which workspace you were viewing."),
+                ("Select only relevant sessions", "Find your sessions directory below. If you set CODEX_HOME, look inside its sessions folder. In “Import logs”, select rollout-*.jsonl files for the dates you need from one account and workspace. Avoid authentication files or your entire home directory."),
+                ("Compare on the same meter", "Select the relevant window and choose “Compare with UI”. Enter your reference time and the remaining percentage. The tool looks for the closest comparable reading within two minutes either side and flags differences of at least five percentage points. Without a nearby reading, this check is unavailable."),
+            ],
+            "caption": "Typical session directories", "head": ["System", "Directory"],
+            "note": "Local logs only capture samples. If allowance fields are missing, token totals cannot recover the percentage left. Try entering two readings manually or get the sample CSV from the import dialog.",
+        },
+        "rows": [["macOS / Linux", "~/.codex/sessions/"], ["Windows", "%USERPROFILE%\\.codex\\sessions\\"]],
+    },
+    {
+        "slug": "codex-credits", "view": "manual", "sources": ["credits", "limits"],
+        "zh": {
+            "label": "点数变化", "action": "核对两次点数余额",
+            "title": "Codex 还有额度，为什么购买的点数减少了？",
+            "intro": "周额度、5 小时额度和点数余额是三个不同的数字。先核对扣点前后两个窗口分别还剩多少，再查余额变化。",
+            "steps": [
+                ("分开记录额度和点数", "在同一账号和工作区查看用量。记下两个时刻的点数余额、两个窗口的剩余比例和下次重置时间。确认看到的是个人点数还是工作区点数。"),
+                ("先查哪一个窗口用完了", "如果套餐同时有两个窗口，周额度仍有剩余时，5 小时额度也可能已经用完。再查看同一时间段有没有使用额外点数的请求、共享活动、购买或补发记录。"),
+                ("录入实际余额", "点上方按钮，选一个窗口。两行都填入该窗口的剩余百分比和对应的点数余额。未知余额留空，只有确认用完才填 0。生成复盘后再单独检查另一个窗口。"),
+            ],
+            "caption": "练习 · 周额度与个人点数，同一窗口内的两次观察",
+            "head": ["时间 · UTC", "周额度剩余", "点数余额"],
+            "note": "点数少了 12，周额度少了 2 个百分点。两者不能换算。若仍无法解释，请支持团队核对对应时段的点数明细。工具不能判断是否误扣或代办退款。",
+        },
+        "en": {
+            "label": "Credit balance", "action": "Compare credit balances",
+            "title": "Why did Codex credits go down while I still had quota?",
+            "intro": "Weekly allowance, five-hour allowance and credit balance are three separate measurements. Check both windows around the balance change.",
+            "steps": [
+                ("Separate percentages from credits", "Stay in the same account and workspace. At both times, record the credit balance, each remaining percentage and both reset times. Check whether the balance belongs to you or your workspace."),
+                ("Check the other window", "If your plan has both limits, the five-hour meter may be empty while the weekly one still has room. Check for requests using extra credits, shared activity, purchases and adjustments in the same interval."),
+                ("Enter the actual balance", "Use the button above and choose one window. For each time, enter the remaining percentage and the credit balance. Leave unknown balances blank. Enter zero only if you saw zero. Review the result and check the other window separately."),
+            ],
+            "caption": "Practice · Two observations of the same weekly window and personal balance",
+            "head": ["Time · UTC", "Weekly left", "Credits"],
+            "note": "Credits fell by 12 and weekly allowance by two percentage points. There is no conversion between these observations. If the difference is unexplained, ask support to check the ledger. QuotaReceipt cannot verify a billing error or issue refunds.",
+        },
+        "rows": [["09:10", "41%", "120"], ["09:15", "39%", "108"]],
+    },
+    {
+        "slug": "codex-support", "view": "report", "sources": ["support", "usage"],
+        "zh": {
+            "label": "联系支持", "action": "预览示例报告",
+            "title": "怎样向支持团队说明 Codex 用量异常？",
+            "intro": "让对方能直接定位发生变化的几分钟。写清时间、时区、额度窗口、前后读数，以及你希望对方核对的一个问题。",
+            "steps": [
+                ("先选自己的数据", "上方按钮只预览公开案例。关闭预览，点「导入日志」，选择自己的文件或手动录入两次读数。确认页面已切换到自己的数据，选中出现问题的窗口。"),
+                ("核对报告里的时间和范围", "打开「导出报告」或事件详情里的「预览报告」。选择报告语言，核对 UTC 时间、百分比和下次重置日期。报告针对当前窗口，筛选表格不会删去导出数据。必要时为另一个窗口单独导出。"),
+                ("只分享必要信息", "在本机检查复制的文字或下载的 Markdown。删去不相关记录、代码、对话、密钥、账号标识与个人信息。登录受影响的账号，从帮助中心的聊天入口私下联系支持团队。不要提交示例报告或整份会话文件。"),
+            ],
+            "caption": "可复制的工单模板 · 替换方括号，删除不适用的内容",
+            "template": "我在 [日期、时区] 使用 [套餐、客户端与版本] 时观察到 [周 / 5 小时] 额度变化。[时间 A] 剩余 [X%]，下次重置为 [日期与时间 A]。[时间 B] 剩余 [Y%]，下次重置为 [日期与时间 B]。这段时间已知的活动有 [简述]。我预期 [预期表现]，实际看到 [现象]。能否核对这段时间的 [窗口 / 重置记录 / 点数明细]？",
+            "note": "时间未知时请标注「约」或「未知」。如果只有一条记录，就只报告这一条。导出和复制都不会替你发送工单。",
+        },
+        "en": {
+            "label": "Contact support", "action": "Preview a sample report",
+            "title": "How do I report a Codex usage issue to support?",
+            "intro": "Help support locate the few minutes in question. Include the time zone, meter, before and after readings, and one thing you want checked.",
+            "steps": [
+                ("Start with your own data", "The button above previews a public example. Close the preview and choose “Import logs” to select your files or enter two readings. Confirm you have left the sample and select the affected meter."),
+                ("Verify the timestamps and scope", "Choose “Export report” or “Preview report” in an event. Set the report language and verify UTC times, percentages and reset dates. Exports cover the selected window. Table filters do not redact the export. If needed, export the other window separately."),
+                ("Share the minimum needed", "Review the copied text or downloaded Markdown locally. Remove unrelated readings, code, conversations, keys, identifiers and personal details. Sign in to the affected account and use the Help Center chat privately. Keep sample reports and full session files out of your ticket."),
+            ],
+            "caption": "Copy this template · Replace the brackets and remove irrelevant fields",
+            "template": "On [date, time zone] I was using [plan, client and version]. My [weekly / five-hour] allowance showed [X%] remaining at [time A], with a next reset of [date and time A]. At [time B] it showed [Y%] left, with a next reset of [date and time B]. Known activity in between was [brief description]. I expected [expected result] and saw [observation]. Could you check the [window / reset history / credit ledger] for this interval?",
+            "note": "Mark approximate or unknown times clearly. If you have only one reading, report just that one. Copying or exporting a report does not submit a ticket.",
+        },
+    },
+]

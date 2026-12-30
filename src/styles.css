@@ -603,8 +603,16 @@ tbody tr[data-idx]:hover {
   font-size: 12px;
   color: var(--sub);
 }
+#tutorials,
+#readGuides {
+  color: var(--brand);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
 footer {
-  color: #838aa0;
+  flex-wrap: wrap;
+  gap: 10px;
+  color: #68718b;
   font-size: 12px;
   padding: 21px 2px 26px;
 }

@@ -845,7 +845,9 @@ function importStats() {
 function guide() {
   modal(
     t('guide'),
-    '<section><h3>' +
+    '<p><a id="readGuides" target="_blank" rel="noopener noreferrer">' +
+      t('tutorials') +
+      '</a></p><section><h3>' +
       t('guideDemo') +
       '</h3><p>' +
       t('guideDemoBody') +
@@ -876,6 +878,7 @@ function guide() {
       t('import') +
       '</button>',
   );
+  $('readGuides').href = $('tutorials').href;
   $('fromGuide').onclick = importDialog;
 }
 $('guide').onclick = guide;

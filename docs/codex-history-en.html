@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>How do I check Codex usage history against local logs? | QuotaReceipt</title>
+  <meta name="description" content="The usage page gives you a current reading. To narrow down a change from yesterday, look for timestamped allowance readings in your local sessions.">
+  <link rel="canonical" href="https://theonebasketball.github.io/QuotaReceipt/codex-history-en.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://theonebasketball.github.io/QuotaReceipt/codex-history-zh.html">
+  <link rel="alternate" hreflang="en" href="https://theonebasketball.github.io/QuotaReceipt/codex-history-en.html">
+  <link rel="alternate" hreflang="x-default" href="https://theonebasketball.github.io/QuotaReceipt/codex-history-en.html">
+  <meta property="og:title" content="How do I check Codex usage history against local logs?">
+  <meta property="og:description" content="The usage page gives you a current reading. To narrow down a change from yesterday, look for timestamped allowance readings in your local sessions.">
+  <meta property="og:url" content="https://theonebasketball.github.io/QuotaReceipt/codex-history-en.html">
+  <link rel="stylesheet" href="guides.css">
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="guides-en.html"><svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <rect x="1" y="1" width="34" height="34" rx="10" fill="#5548e8"/>
+        <path d="M21.6 26.9A10 10 0 1 1 27 20M20 20l8 8" stroke="white" stroke-width="3.4" stroke-linecap="round"/>
+        <circle cx="17.3" cy="17.3" r="3.3" fill="#bbb7ff"/>
+      </svg>QuotaReceipt</a>
+      <a class="language" lang="zh-CN" hreflang="zh-CN" href="codex-history-zh.html">中文</a>
+      <a class="open" href="./#en">Open app ↗</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <p class="crumb"><a href="guides-en.html">← All guides</a>　/　03　Usage history</p>
+    <div class="layout">
+    <article>
+      <h1>How do I check Codex usage history against local logs?</h1>
+      <p class="lead">The usage page gives you a current reading. To narrow down a change from yesterday, look for timestamped allowance readings in your local sessions.</p>
+      <div class="actions">
+        <a class="button" href="./?view=import#en">Open log import ↗</a>
+        <a href="./?view=manual#en">I have screenshots →</a>
+      </div>
+      <ol>
+        <li><h2>Capture a reference reading</h2><p>For a personal account, start with Settings → Usage in ChatGPT. Note when you looked, your time zone, the meter, percentage remaining and next reset. Record which workspace you were viewing.</p></li>
+        <li><h2>Select only relevant sessions</h2><p>Find your sessions directory below. If you set CODEX_HOME, look inside its sessions folder. In “Import logs”, select rollout-*.jsonl files for the dates you need from one account and workspace. Avoid authentication files or your entire home directory.</p></li>
+        <li><h2>Compare on the same meter</h2><p>Select the relevant window and choose “Compare with UI”. Enter your reference time and the remaining percentage. The tool looks for the closest comparable reading within two minutes either side and flags differences of at least five percentage points. Without a nearby reading, this check is unavailable.</p></li>
+      </ol>
+      <table class="codex-history">
+        <caption>Typical session directories</caption>
+        <thead><tr><th scope="col">System</th><th scope="col">Directory</th></tr></thead>
+        <tbody>
+          <tr><td>macOS / Linux</td><td>~/.codex/sessions/</td></tr>
+          <tr><td>Windows</td><td>%USERPROFILE%\.codex\sessions\</td></tr>
+        </tbody>
+      </table>
+      <p class="note">Local logs only capture samples. If allowance fields are missing, token totals cannot recover the percentage left. Try entering two readings manually or get the sample CSV from the import dialog. </p>
+      <div class="refs"><h2>References</h2><a href="https://help.openai.com/en/articles/20001478-reviewing-work-and-codex-usage-and-using-personal-analytics-in-chatgpt-desktop">OpenAI · Usage and analytics ↗</a>　<a href="https://github.com/theonebasketball/QuotaReceipt/blob/main/docs/data-and-rules.md">File format and rules (中文) ↗</a></div>
+    </article>
+    <aside>
+      <nav aria-label="Guide index">
+        <h2>All guides</h2>
+        <a href="codex-reset-en.html">01　Weekly resets</a>
+        <a href="codex-quota-drop-en.html">02　Fast drops</a>
+        <a href="codex-history-en.html" aria-current="page">03　Usage history</a>
+        <a href="codex-credits-en.html">04　Credit balance</a>
+        <a href="codex-support-en.html">05　Contact support</a>
+      </nav>
+    </aside>
+    </div>
+  </main>
+  <footer class="wrap">
+    <span>Independent open-source tool · Readings stay on your device</span>
+    <a href="https://github.com/theonebasketball/QuotaReceipt">GitHub ↗</a>
+  </footer>
+</body>
+</html>

@@ -618,8 +618,16 @@ tbody tr[data-idx]:hover {
   font-size: 12px;
   color: var(--sub);
 }
+#tutorials,
+#readGuides {
+  color: var(--brand);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
 footer {
-  color: #838aa0;
+  flex-wrap: wrap;
+  gap: 10px;
+  color: #68718b;
   font-size: 12px;
   padding: 21px 2px 26px;
 }
@@ -1348,7 +1356,9 @@ textarea {
         </div>
       </section>
       <footer class="spread">
-        <span>QuotaReceipt &nbsp;·&nbsp; 1.1.0</span><span data-i18n="footer"></span>
+        <span>QuotaReceipt &nbsp;·&nbsp; 1.1.0</span>
+        <a id="tutorials" data-i18n="tutorials" target="_blank" rel="noopener noreferrer"></a>
+        <span data-i18n="footer"></span>
       </footer>
     </main>
     <dialog id="modal" aria-labelledby="dialog-title">
@@ -1983,6 +1993,7 @@ const messages = {
   heading: ['Codex 额度复盘', 'Codex usage review'],
   private: ['仅在本机处理', 'Processed locally'],
   guide: ['使用指南', 'Guide'],
+  tutorials: ['在线排查教程 ↗', 'Online tutorials ↗'],
   language: ['界面语言', 'Interface language'],
   export: ['导出报告', 'Export report'],
   import: ['导入日志', 'Import logs'],
@@ -2375,6 +2386,9 @@ function dropDescription(duration, amount) {
     : 'Down ' + amount + ' pp in ' + duration;
 }
 function translatePage() {
+  // The downloadable bundle can open the public guides on request, even from file://.
+  const guideBase = location.protocol === 'file:' ? 'https://theonebasketball.github.io/QuotaReceipt/' : './';
+  document.getElementById('tutorials').href = guideBase + 'guides-' + language + '.html';
   document.documentElement.lang = language === 'zh' ? 'zh-CN' : 'en';
   for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
   for (const el of document.querySelectorAll('[data-aria]'))
@@ -3232,7 +3246,9 @@ function importStats() {
 function guide() {
   modal(
     t('guide'),
-    '<section><h3>' +
+    '<p><a id="readGuides" target="_blank" rel="noopener noreferrer">' +
+      t('tutorials') +
+      '</a></p><section><h3>' +
       t('guideDemo') +
       '</h3><p>' +
       t('guideDemoBody') +
@@ -3263,6 +3279,7 @@ function guide() {
       t('import') +
       '</button>',
   );
+  $('readGuides').href = $('tutorials').href;
   $('fromGuide').onclick = importDialog;
 }
 $('guide').onclick = guide;
@@ -3845,7 +3862,13 @@ window.addEventListener('hashchange', () =>
   setLanguage(resolveLanguage(location.hash, navigator.language)),
 );
 translatePage();
-loadData(sample(), 'sample');
+// Tutorial links may select a built-in view only. Files are always chosen by the user.
+const entryView = new URLSearchParams(location.search).get('view');
+if (entryView === 'example' || entryView === 'report') loadData(publicCase(), 'case');
+else loadData(sample(), 'sample');
+if (entryView === 'manual') pairDialog();
+else if (entryView === 'import') importDialog();
+else if (entryView === 'report') showReport();
 
     </script>
   </body>

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Why did my Codex quota drop so fast? | QuotaReceipt</title>
+  <meta name="description" content="Two screenshots are enough to narrow down the interval. Compare the percentage left on the same meter. You can keep both images on your device.">
+  <link rel="canonical" href="https://theonebasketball.github.io/QuotaReceipt/codex-quota-drop-en.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://theonebasketball.github.io/QuotaReceipt/codex-quota-drop-zh.html">
+  <link rel="alternate" hreflang="en" href="https://theonebasketball.github.io/QuotaReceipt/codex-quota-drop-en.html">
+  <link rel="alternate" hreflang="x-default" href="https://theonebasketball.github.io/QuotaReceipt/codex-quota-drop-en.html">
+  <meta property="og:title" content="Why did my Codex quota drop so fast?">
+  <meta property="og:description" content="Two screenshots are enough to narrow down the interval. Compare the percentage left on the same meter. You can keep both images on your device.">
+  <meta property="og:url" content="https://theonebasketball.github.io/QuotaReceipt/codex-quota-drop-en.html">
+  <link rel="stylesheet" href="guides.css">
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="guides-en.html"><svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <rect x="1" y="1" width="34" height="34" rx="10" fill="#5548e8"/>
+        <path d="M21.6 26.9A10 10 0 1 1 27 20M20 20l8 8" stroke="white" stroke-width="3.4" stroke-linecap="round"/>
+        <circle cx="17.3" cy="17.3" r="3.3" fill="#bbb7ff"/>
+      </svg>QuotaReceipt</a>
+      <a class="language" lang="zh-CN" hreflang="zh-CN" href="codex-quota-drop-zh.html">中文</a>
+      <a class="open" href="./#en">Open app ↗</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <p class="crumb"><a href="guides-en.html">← All guides</a>　/　02　Fast drops</p>
+    <div class="layout">
+    <article>
+      <h1>Why did my Codex quota drop so fast?</h1>
+      <p class="lead">Two screenshots are enough to narrow down the interval. Compare the percentage left on the same meter. You can keep both images on your device.</p>
+      <div class="actions">
+        <a class="button" href="./?view=manual#en">Compare two readings ↗</a>
+        <a href="./?view=import#en">Use logs →</a>
+      </div>
+      <ol>
+        <li><h2>Find three values in each image</h2><p>Note the capture time, percentage remaining and next reset. Confirm the account, workspace, plan and meter match. If a screenshot says 38% used, enter 62% remaining.</p></li>
+        <li><h2>Enter the numbers</h2><p>Use the button above and select the five-hour or weekly allowance. Convert both timestamps to the time zone shown on the form. Enter the remaining percentages and known reset times, leave missing optional fields blank, then choose “Review changes”.</p></li>
+        <li><h2>Check for a window boundary</h2><p>Split the interval if the next reset changed or the second reading crossed the original deadline. By default QuotaReceipt flags a decline of at least 15 percentage points within 15 minutes in a single segment. You can adjust this review threshold.</p></li>
+      </ol>
+      <table class="codex-quota-drop">
+        <caption>Practice · Same day, five-hour meter, all times UTC</caption>
+        <thead><tr><th scope="col">Seen at</th><th scope="col">Left</th><th scope="col">Next reset</th></tr></thead>
+        <tbody>
+          <tr><td>09:00</td><td>82%</td><td>12:30</td></tr>
+          <tr><td>09:09</td><td>62%</td><td>12:30</td></tr>
+        </tbody>
+      </table>
+      <p class="note">82% to 62% is a 20 percentage point drop in nine minutes. Note other sessions and any shared activity in this interval. The two rows alone cannot attribute the change to a single prompt. </p>
+      <div class="refs"><h2>References</h2><a href="https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-shared-usage-limits">OpenAI · Shared limits ↗</a>　<a href="https://github.com/theonebasketball/QuotaReceipt/blob/main/docs/data-and-rules.md">File format and rules (中文) ↗</a></div>
+    </article>
+    <aside>
+      <nav aria-label="Guide index">
+        <h2>All guides</h2>
+        <a href="codex-reset-en.html">01　Weekly resets</a>
+        <a href="codex-quota-drop-en.html" aria-current="page">02　Fast drops</a>
+        <a href="codex-history-en.html">03　Usage history</a>
+        <a href="codex-credits-en.html">04　Credit balance</a>
+        <a href="codex-support-en.html">05　Contact support</a>
+      </nav>
+    </aside>
+    </div>
+  </main>
+  <footer class="wrap">
+    <span>Independent open-source tool · Readings stay on your device</span>
+    <a href="https://github.com/theonebasketball/QuotaReceipt">GitHub ↗</a>
+  </footer>
+</body>
+</html>

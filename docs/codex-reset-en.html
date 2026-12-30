@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>My Codex quota reset. Why is the old balance back? | QuotaReceipt</title>
+  <meta name="description" content="Check the next reset time on both readings. If the meter jumps from 100% back to 48% and the earlier date also returns, save another reading.">
+  <link rel="canonical" href="https://theonebasketball.github.io/QuotaReceipt/codex-reset-en.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://theonebasketball.github.io/QuotaReceipt/codex-reset-zh.html">
+  <link rel="alternate" hreflang="en" href="https://theonebasketball.github.io/QuotaReceipt/codex-reset-en.html">
+  <link rel="alternate" hreflang="x-default" href="https://theonebasketball.github.io/QuotaReceipt/codex-reset-en.html">
+  <meta property="og:title" content="My Codex quota reset. Why is the old balance back?">
+  <meta property="og:description" content="Check the next reset time on both readings. If the meter jumps from 100% back to 48% and the earlier date also returns, save another reading.">
+  <meta property="og:url" content="https://theonebasketball.github.io/QuotaReceipt/codex-reset-en.html">
+  <link rel="stylesheet" href="guides.css">
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="guides-en.html"><svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <rect x="1" y="1" width="34" height="34" rx="10" fill="#5548e8"/>
+        <path d="M21.6 26.9A10 10 0 1 1 27 20M20 20l8 8" stroke="white" stroke-width="3.4" stroke-linecap="round"/>
+        <circle cx="17.3" cy="17.3" r="3.3" fill="#bbb7ff"/>
+      </svg>QuotaReceipt</a>
+      <a class="language" lang="zh-CN" hreflang="zh-CN" href="codex-reset-zh.html">中文</a>
+      <a class="open" href="./#en">Open app ↗</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <p class="crumb"><a href="guides-en.html">← All guides</a>　/　01　Weekly resets</p>
+    <div class="layout">
+    <article>
+      <h1>My Codex quota reset. Why is the old balance back?</h1>
+      <p class="lead">Check the next reset time on both readings. If the meter jumps from 100% back to 48% and the earlier date also returns, save another reading.</p>
+      <div class="actions">
+        <a class="button" href="./?view=manual#en">Enter two readings ↗</a>
+        <a href="./?view=example#en">Replay public example →</a>
+      </div>
+      <ol>
+        <li><h2>Check which window refreshed</h2><p>Find the weekly and five-hour meters separately. They can refresh at different times. Was it a scheduled refresh, an automatic reset or a banked reset you received? A banked reset stays available until used or expired. Receiving one alone does not change the meter.</p></li>
+        <li><h2>Record two different times</h2><p>For each reading, note when you looked, the percentage left and when the next reset is due. Include the time zone. Two readings let you compare values. If the reset time moves from A to B and back to A, import at least three readings via logs or CSV to preserve the sequence.</p></li>
+        <li><h2>Replay the date change</h2><p>Open the public example below and select “Previous reset time returned”. The first and third rows below have exactly the same next reset. QuotaReceipt flags this pattern within 30 minutes. Treating the intervening 52 points as task usage would be premature.</p></li>
+      </ol>
+      <table class="codex-reset">
+        <caption>Public issue #71487 · Observed across Dec 27 and 28, UTC</caption>
+        <thead><tr><th scope="col">Seen at</th><th scope="col">Left</th><th scope="col">Next reset · UTC</th></tr></thead>
+        <tbody>
+          <tr><td>23:58:46</td><td>48%</td><td>2027-01-02 22:33:54</td></tr>
+          <tr><td>00:03:46</td><td>100%</td><td>2027-01-04 00:03:46</td></tr>
+          <tr><td>00:08:46</td><td>48%</td><td>2027-01-02 22:33:54</td></tr>
+          <tr><td>00:13:46</td><td>100%</td><td>2027-01-04 00:11:54</td></tr>
+        </tbody>
+      </table>
+      <p class="note">If the date moved forward and stayed there, check which reset you used and what it covered. If the old date keeps returning, send the sequence to support for review. <a href="./?view=example#en">Replay public example →</a></p>
+      <div class="refs"><h2>References</h2><a href="https://github.com/openai/codex/issues/71487">Public issue #71487 ↗</a>　<a href="https://help.openai.com/en/articles/20001498-how-resets-work-in-codex">OpenAI · How resets work ↗</a></div>
+    </article>
+    <aside>
+      <nav aria-label="Guide index">
+        <h2>All guides</h2>
+        <a href="codex-reset-en.html" aria-current="page">01　Weekly resets</a>
+        <a href="codex-quota-drop-en.html">02　Fast drops</a>
+        <a href="codex-history-en.html">03　Usage history</a>
+        <a href="codex-credits-en.html">04　Credit balance</a>
+        <a href="codex-support-en.html">05　Contact support</a>
+      </nav>
+    </aside>
+    </div>
+  </main>
+  <footer class="wrap">
+    <span>Independent open-source tool · Readings stay on your device</span>
+    <a href="https://github.com/theonebasketball/QuotaReceipt">GitHub ↗</a>
+  </footer>
+</body>
+</html>

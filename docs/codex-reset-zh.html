@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Codex 显示重置了，为什么周额度还没恢复？ | QuotaReceipt</title>
+  <meta name="description" content="先找出两次读数各自的下次重置时间。余量从 100% 跳回 48% 时，如果原来的日期也回来了，就值得多留一条记录。">
+  <link rel="canonical" href="https://theonebasketball.github.io/QuotaReceipt/codex-reset-zh.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://theonebasketball.github.io/QuotaReceipt/codex-reset-zh.html">
+  <link rel="alternate" hreflang="en" href="https://theonebasketball.github.io/QuotaReceipt/codex-reset-en.html">
+  <link rel="alternate" hreflang="x-default" href="https://theonebasketball.github.io/QuotaReceipt/codex-reset-en.html">
+  <meta property="og:title" content="Codex 显示重置了，为什么周额度还没恢复？">
+  <meta property="og:description" content="先找出两次读数各自的下次重置时间。余量从 100% 跳回 48% 时，如果原来的日期也回来了，就值得多留一条记录。">
+  <meta property="og:url" content="https://theonebasketball.github.io/QuotaReceipt/codex-reset-zh.html">
+  <link rel="stylesheet" href="guides.css">
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="guides-zh.html"><svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <rect x="1" y="1" width="34" height="34" rx="10" fill="#5548e8"/>
+        <path d="M21.6 26.9A10 10 0 1 1 27 20M20 20l8 8" stroke="white" stroke-width="3.4" stroke-linecap="round"/>
+        <circle cx="17.3" cy="17.3" r="3.3" fill="#bbb7ff"/>
+      </svg>QuotaReceipt</a>
+      <a class="language" lang="en" hreflang="en" href="codex-reset-en.html">English</a>
+      <a class="open" href="./#zh">打开工具 ↗</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <p class="crumb"><a href="guides-zh.html">← 全部教程</a>　/　01　周额度重置</p>
+    <div class="layout">
+    <article>
+      <h1>Codex 显示重置了，为什么周额度还没恢复？</h1>
+      <p class="lead">先找出两次读数各自的下次重置时间。余量从 100% 跳回 48% 时，如果原来的日期也回来了，就值得多留一条记录。</p>
+      <div class="actions">
+        <a class="button" href="./?view=manual#zh">手动录入两次读数 ↗</a>
+        <a href="./?view=example#zh">回放公开案例 →</a>
+      </div>
+      <ol>
+        <li><h2>确认看的是哪个窗口</h2><p>在用量页分别看周额度和 5 小时额度。它们可以在不同时间恢复。再确认看到的是定期刷新、自动重置，还是一枚尚未使用的重置机会。收到可用次数时，余量不会立即改变。</p></li>
+        <li><h2>把两个时间分开记</h2><p>按页面显示的时区，记录观察时间、剩余百分比、下次重置日期和时刻。只填两次也能比较。若时间从 A 变成 B 再回到 A，请保留至少三次读数，用日志或 CSV 导入完整顺序。</p></li>
+        <li><h2>回放一次日期折返</h2><p>打开下方公开案例，点「重置时间折返」。第一和第三行的下次重置时间完全相同。工具会标记 30 分钟内的这种折返。不要把中间的 52 个百分点直接算作任务消耗。</p></li>
+      </ol>
+      <table class="codex-reset">
+        <caption>公开案例 #71487 · 观察时间均为 UTC，跨越 12 月 27 日和 28 日</caption>
+        <thead><tr><th scope="col">观察时间</th><th scope="col">剩余</th><th scope="col">下次重置 · UTC</th></tr></thead>
+        <tbody>
+          <tr><td>23:58:46</td><td>48%</td><td>2027-01-02 22:33:54</td></tr>
+          <tr><td>00:03:46</td><td>100%</td><td>2027-01-04 00:03:46</td></tr>
+          <tr><td>00:08:46</td><td>48%</td><td>2027-01-02 22:33:54</td></tr>
+          <tr><td>00:13:46</td><td>100%</td><td>2027-01-04 00:11:54</td></tr>
+        </tbody>
+      </table>
+      <p class="note">如果日期一直向后移动，先核对实际使用过的重置和适用窗口。若旧日期反复出现，可以把整段记录交给支持团队核对。 <a href="./?view=example#zh">回放公开案例 →</a></p>
+      <div class="refs"><h2>参考资料</h2><a href="https://github.com/openai/codex/issues/71487">公开记录 #71487 ↗</a>　<a href="https://help.openai.com/en/articles/20001498-how-resets-work-in-codex">OpenAI · 重置规则 ↗</a></div>
+    </article>
+    <aside>
+      <nav aria-label="教程目录">
+        <h2>教程目录</h2>
+        <a href="codex-reset-zh.html" aria-current="page">01　周额度重置</a>
+        <a href="codex-quota-drop-zh.html">02　消耗过快</a>
+        <a href="codex-history-zh.html">03　用量历史</a>
+        <a href="codex-credits-zh.html">04　点数变化</a>
+        <a href="codex-support-zh.html">05　联系支持</a>
+      </nav>
+    </aside>
+    </div>
+  </main>
+  <footer class="wrap">
+    <span>独立开源工具 · 读数在本机处理</span>
+    <a href="https://github.com/theonebasketball/QuotaReceipt">GitHub ↗</a>
+  </footer>
+</body>
+</html>
